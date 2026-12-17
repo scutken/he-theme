@@ -1,0 +1,2173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>合社色谱 · 四时二十四节气主题系统</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23AB3329'/%3E%3Ctext x='16' y='22' text-anchor='middle' fill='%23FAF6EE' font-size='18' font-family='serif'%3E合%3C/text%3E%3C/svg%3E"
+    />
+    <!-- 首屏防闪白：样式表解析前同步恢复明暗与质感属性 -->
+    <script>
+      (function () {
+        try {
+          var root = document.documentElement;
+          var savedMode = localStorage.getItem('he-mode') || 'auto';
+          var savedTexture = localStorage.getItem('he-texture') || 'paper';
+          var savedPalette = localStorage.getItem('he-palette') || 'auto';
+          var isDark =
+            savedMode === 'dark' ||
+            (savedMode === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          var resolvedMode = isDark ? 'dark' : 'light';
+          root.setAttribute('data-he-mode', resolvedMode);
+          root.setAttribute('data-he-color-mode', savedMode);
+          root.setAttribute('data-he-texture', savedTexture);
+          if (savedPalette && savedPalette !== 'auto') {
+            root.setAttribute('data-he-palette', savedPalette);
+            if (isDark && savedPalette === 'ink') root.setAttribute('data-he-deep-dark', 'true');
+          }
+          root.classList.toggle('dark', isDark);
+          root.classList.toggle('light', !isDark);
+          root.style.colorScheme = resolvedMode;
+        } catch (e) {}
+      })();
+    </script>
+    <link rel="stylesheet" href="/dist/index.css" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        overflow-x: clip;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        line-height: 1.7;
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+        position: relative;
+      }
+
+      /* 极轻宣纸纤维肌理（墨印质感下自动隐去，保持纯灰利落） */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        opacity: 0.035;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      }
+
+      :root[data-he-texture="seal"] body::before {
+        opacity: 0;
+      }
+
+      /* 统一高对比 2px 键盘焦点环（R1） */
+      :where(a, button, [tabindex="0"]):focus-visible {
+        outline: 2px solid var(--he-ink);
+        outline-offset: 2px;
+      }
+
+      /* 读屏专用与跳至正文链接（R2） */
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+
+      .skip-link {
+        position: fixed;
+        left: 16px;
+        top: -60px;
+        z-index: 200;
+        padding: 8px 14px;
+        border-radius: var(--he-radius-sm, 6px);
+        background: var(--he-primary);
+        color: var(--he-on-primary);
+        border: 1px solid var(--he-primary-border, var(--he-primary));
+        text-decoration: none;
+        font-size: 13px;
+        transition: top 0.16s ease;
+      }
+
+      .skip-link:focus {
+        top: 12px;
+      }
+
+      .serif {
+        font-family: var(--he-font-display, "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif);
+      }
+
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
+
+      .scroll-wrap {
+        position: relative;
+        z-index: 1;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+
+      /* 书眉导航：轻盈克制，窄屏自动收敛不重叠（S1） */
+      .masthead {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: var(--he-header-bg);
+        border-bottom: 1px solid var(--he-border);
+      }
+
+      .masthead-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        min-height: 60px;
+      }
+
+      .brand-colophon {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      /* 朱文方印 */
+      .chop {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 28px;
+        height: 28px;
+        border-radius: 3px;
+        background: var(--he-seal);
+        color: var(--he-on-seal);
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0;
+        box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.24);
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+        color: var(--he-text);
+        white-space: nowrap;
+      }
+
+      .brand-state {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        letter-spacing: 0.08em;
+        padding-left: 12px;
+        border-left: 1px solid var(--he-border-strong);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .masthead-actions {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        flex-shrink: 0;
+      }
+
+      .ink-tabs {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+      }
+
+      .ink-tab {
+        position: relative;
+        border: none;
+        background: transparent;
+        color: var(--he-text-secondary);
+        font: inherit;
+        font-size: 13px;
+        letter-spacing: 0.1em;
+        padding: 5px 9px;
+        white-space: nowrap;
+        cursor: pointer;
+        border-radius: 4px;
+        transition: color 0.18s ease, background-color 0.16s ease, transform 0.12s ease;
+      }
+
+      .ink-tab:hover {
+        color: var(--he-text);
+        background: var(--he-hover-bg);
+      }
+
+      .ink-tab:active {
+        background: var(--he-active-bg);
+        transform: scale(0.96);
+      }
+
+      .ink-tab.active {
+        color: var(--he-ink);
+        font-weight: 600;
+      }
+
+      .ink-tab.active::after {
+        content: "";
+        position: absolute;
+        left: 9px;
+        right: 9px;
+        bottom: 0;
+        height: 1.5px;
+        background: var(--he-ink);
+      }
+
+      .v-sep {
+        width: 1px;
+        height: 14px;
+        background: var(--he-border-strong);
+      }
+
+      /* === 卷首：四时山水色卷 === */
+      .hero-scroll {
+        position: relative;
+        padding: 56px 0 64px;
+        overflow: hidden;
+        border-bottom: 1px solid var(--he-border);
+      }
+
+      .hero-wash {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(680px 380px at 84% 12%, var(--he-aura), transparent 72%),
+          radial-gradient(520px 320px at 12% 18%, var(--he-primary-soft), transparent 76%);
+      }
+
+      .mountains-bg {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -2px;
+        width: 100%;
+        height: 220px;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      .hero-layout {
+        position: relative;
+        z-index: 2;
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+        gap: 48px;
+        align-items: center;
+      }
+
+      .folio-left {
+        display: flex;
+        flex-direction: column;
+        gap: 32px;
+      }
+
+      .folio-head {
+        display: flex;
+        align-items: flex-start;
+        gap: 28px;
+      }
+
+      .vertical-title-col {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        padding-right: 24px;
+        border-right: 1px solid var(--he-accent-line);
+        flex-shrink: 0;
+      }
+
+      .vertical-term {
+        writing-mode: vertical-rl;
+        text-orientation: upright;
+        font-size: clamp(54px, 6vw, 76px);
+        line-height: 1.05;
+        letter-spacing: 0.16em;
+        font-weight: 500;
+        color: var(--he-ink);
+        margin: 0;
+      }
+
+      /* 竖式印章（使用经 AA 校准的 --he-seal-text，确保 12px ≥ 4.5:1） */
+      .vertical-seal {
+        writing-mode: vertical-rl;
+        text-orientation: upright;
+        padding: 6px 5px;
+        border: 1.5px solid var(--he-seal-text);
+        border-radius: 3px;
+        color: var(--he-seal-text);
+        font-size: 12px;
+        line-height: 1.15;
+        letter-spacing: 0.18em;
+        font-weight: 600;
+        background: var(--he-seal-soft);
+      }
+
+      .folio-prose {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding-top: 6px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .folio-kicker {
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        color: var(--he-text-secondary);
+      }
+
+      .folio-color-title {
+        margin: 0;
+        font-size: clamp(26px, 3vw, 34px);
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        color: var(--he-text);
+      }
+
+      .folio-desc {
+        margin: 0;
+        font-size: 14px;
+        color: var(--he-text-secondary);
+        max-width: 440px;
+        line-height: 1.85;
+      }
+
+      /* 传统四色色签（字号 ≥ 12px，R3） */
+      .pigment-row {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+        margin-top: 6px;
+      }
+
+      .pigment-slip {
+        display: flex;
+        align-items: stretch;
+        gap: 9px;
+        padding: 8px 0;
+        border-top: 1px solid var(--he-border);
+      }
+
+      .pigment-bar {
+        width: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+        border: 1px solid var(--he-border-strong);
+      }
+
+      .pigment-meta {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 2px;
+        min-width: 0;
+      }
+
+      .pigment-name {
+        font-size: 12px;
+        color: var(--he-text);
+        letter-spacing: 0.1em;
+      }
+
+      .pigment-code {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+      }
+
+      /* 极雅细丝四时行旅条（可键盘操作 slider，M7） */
+      .journey-strip {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 18px;
+        border-top: 1px solid var(--he-border);
+        max-width: 540px;
+      }
+
+      .journey-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .journey-btns {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .silk-track {
+        position: relative;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        border-radius: 4px;
+      }
+
+      .silk-line {
+        width: 100%;
+        height: 2px;
+        background: var(--he-border-strong);
+        position: relative;
+      }
+
+      .silk-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 0%;
+        background: var(--he-ink);
+      }
+
+      .silk-bead {
+        position: absolute;
+        top: 50%;
+        left: 0%;
+        width: 9px;
+        height: 9px;
+        border-radius: 2px;
+        transform: translate(-50%, -50%) rotate(45deg);
+        background: var(--he-seal);
+        box-shadow: 0 0 0 3px var(--he-bg);
+      }
+
+      .journey-foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        letter-spacing: 0.06em;
+        flex-wrap: wrap;
+      }
+
+      /* 右侧：古典圭表二十四节气星盘（M6 增强字号与对比） */
+      .astrolabe-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .astrolabe-stage {
+        position: relative;
+        width: min(400px, 100%);
+        aspect-ratio: 1;
+      }
+
+      .astrolabe-svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .astrolabe-moon {
+        position: absolute;
+        inset: 28%;
+        border-radius: 50%;
+        background: var(--he-panel-bg);
+        border: 1px solid var(--he-accent-line);
+        box-shadow: var(--he-surface-highlight, none), var(--he-shadow-md);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 14px;
+        pointer-events: none;
+      }
+
+      .moon-season {
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        color: var(--he-seal-text);
+        margin-bottom: 4px;
+      }
+
+      .moon-term {
+        font-size: 36px;
+        line-height: 1.1;
+        letter-spacing: 0.14em;
+        color: var(--he-ink);
+        font-weight: 500;
+      }
+
+      .moon-phenology {
+        margin-top: 6px;
+        font-size: 12px;
+        letter-spacing: 0.16em;
+        color: var(--he-text-secondary);
+      }
+
+      .dial-node {
+        cursor: pointer;
+        transition: transform 0.18s ease;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      .dial-node:hover {
+        transform: scale(1.18);
+      }
+
+      .dial-node:focus-visible {
+        outline: 2px solid var(--he-ink);
+        outline-offset: 2px;
+      }
+
+      /* === 卷目通用版式 === */
+      .chapter {
+        padding: 64px 0;
+        border-bottom: 1px solid var(--he-border);
+      }
+
+      .chapter-head {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        margin-bottom: 32px;
+        flex-wrap: wrap;
+      }
+
+      .chapter-title-group {
+        display: flex;
+        align-items: baseline;
+        gap: 14px;
+      }
+
+      .chapter-num {
+        font-size: 12px;
+        letter-spacing: 0.22em;
+        color: var(--he-seal-text);
+        padding: 2px 7px;
+        border: 1px solid var(--he-seal-soft);
+        border-radius: 2px;
+        background: var(--he-seal-soft);
+      }
+
+      .chapter-title {
+        margin: 0;
+        font-size: 26px;
+        font-weight: 500;
+        letter-spacing: 0.14em;
+        color: var(--he-text);
+      }
+
+      .chapter-note {
+        margin: 0;
+        font-size: 13px;
+        color: var(--he-text-secondary);
+        letter-spacing: 0.04em;
+      }
+
+      /* === 卷一：三境材质器物标本（R4 三卡对齐 + S2 键盘可达） === */
+      .craft-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 22px;
+        align-items: stretch;
+      }
+
+      .craft-specimen {
+        position: relative;
+        background: var(--he-bg);
+        color: var(--he-text);
+        border: 1px solid var(--he-border);
+        border-radius: var(--he-radius-lg, 14px);
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        cursor: pointer;
+        overflow: hidden;
+        transition: border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
+      }
+
+      .craft-specimen:hover {
+        border-color: var(--he-ink);
+        transform: translateY(-2px);
+      }
+
+      .craft-specimen:active {
+        transform: scale(0.99);
+      }
+
+      .craft-specimen.is-current {
+        border-color: var(--he-ink);
+        box-shadow: 0 0 0 1px var(--he-ink);
+      }
+
+      .specimen-ribbon {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+      }
+
+      .craft-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .craft-name {
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.16em;
+      }
+
+      .craft-sub {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        margin-top: 2px;
+      }
+
+      .craft-stamp {
+        width: 26px;
+        height: 26px;
+        border-radius: var(--he-radius-badge, 3px);
+        border: 1px solid var(--he-accent-line);
+        background: var(--he-primary-soft);
+        color: var(--he-ink);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        font-weight: 600;
+        flex-shrink: 0;
+      }
+
+      .artifact-card {
+        flex: 1;
+        background: var(--he-surface-bg);
+        border: var(--he-border-width, 1px) solid var(--he-border);
+        border-radius: var(--he-radius-md, 9px);
+        box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .almanac-mini {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--he-accent-soft-line);
+      }
+
+      .almanac-day {
+        font-size: 28px;
+        line-height: 1;
+        color: var(--he-ink);
+      }
+
+      .almanac-lunar {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        text-align: right;
+      }
+
+      .yiji-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+
+      .otp-code-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .otp-digits {
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: var(--he-text);
+      }
+
+      .specimen-hint {
+        font-size: 12px;
+        color: var(--he-ink);
+        min-height: 18px;
+      }
+
+      .porcelain-verse {
+        padding: 10px 12px;
+        border-radius: var(--he-radius-sm, 5px);
+        background: var(--he-card-tinted-bg);
+        border: 1px solid var(--he-accent-soft-line);
+        font-size: 13px;
+        color: var(--he-text);
+        letter-spacing: 0.08em;
+      }
+
+      /* === 卷二：传统色谱（9 竖笺 + 24 节气书签） === */
+      .classic-slips {
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 36px;
+      }
+
+      .color-slip {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 0;
+        border: 1px solid var(--he-border);
+        border-radius: var(--he-radius-md, 9px);
+        background: var(--he-surface-bg);
+        color: var(--he-text);
+        overflow: hidden;
+        cursor: pointer;
+        text-align: left;
+        font: inherit;
+        box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+        transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      body:not(.is-touring) .color-slip:hover {
+        transform: translateY(-4px);
+        border-color: var(--he-ink);
+        box-shadow: var(--he-shadow-md);
+      }
+
+      body.is-touring .color-slip:hover {
+        border-color: var(--he-ink);
+      }
+
+      .color-slip:active {
+        transform: scale(0.97);
+      }
+
+      .color-slip.active {
+        border-color: var(--he-ink);
+        box-shadow: 0 0 0 1.5px var(--he-ink), var(--he-shadow-md);
+      }
+
+      .slip-swatch {
+        height: 68px;
+        width: 100%;
+        position: relative;
+      }
+
+      .slip-seal-dot {
+        position: absolute;
+        right: 7px;
+        bottom: 7px;
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+        border: 1px solid rgba(255, 255, 255, 0.55);
+      }
+
+      .slip-body {
+        padding: 10px 6px 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .slip-name {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        white-space: nowrap;
+      }
+
+      .slip-sub {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+
+      /* 四季二十四节气书签卷 */
+      .seasons-scroll {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px;
+      }
+
+      .season-panel {
+        padding: 20px;
+        border-radius: var(--he-radius-md, 9px);
+        background: var(--he-panel-bg);
+        border: 1px solid var(--he-border);
+        box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .season-panel-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 10px;
+        border-bottom: 1px solid var(--he-border);
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .season-panel-title {
+        font-size: 17px;
+        letter-spacing: 0.2em;
+        color: var(--he-ink);
+        font-weight: 600;
+      }
+
+      .season-panel-sub {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        letter-spacing: 0.08em;
+      }
+
+      .bookmark-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .solar-bookmark {
+        position: relative;
+        display: flex;
+        align-items: stretch;
+        padding: 0;
+        border: 1px solid var(--he-border);
+        border-radius: var(--he-radius-sm, 6px);
+        background: var(--he-surface-bg);
+        color: var(--he-text);
+        font: inherit;
+        text-align: left;
+        overflow: hidden;
+        cursor: pointer;
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      body:not(.is-touring) .solar-bookmark:hover {
+        transform: translateY(-2px);
+        border-color: var(--he-ink);
+      }
+
+      body.is-touring .solar-bookmark:hover {
+        border-color: var(--he-ink);
+      }
+
+      .solar-bookmark:active {
+        transform: scale(0.97);
+      }
+
+      .solar-bookmark.active {
+        border-color: var(--he-ink);
+        box-shadow: 0 0 0 1px var(--he-ink);
+      }
+
+      .bm-stripe {
+        width: 7px;
+        flex-shrink: 0;
+      }
+
+      .bm-body {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .bm-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+      }
+
+      .bm-term {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+      }
+
+      .bm-seal {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      .bm-color {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .bm-phenology {
+        font-size: 12px;
+        color: var(--he-text-secondary);
+        opacity: 0.85;
+        letter-spacing: 0.06em;
+      }
+
+      /* 岁时彩蛋条 */
+      .easter-strip {
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px dashed var(--he-border-strong);
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .easter-label {
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        color: var(--he-text-secondary);
+        margin-right: 4px;
+      }
+
+      .easter-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 11px;
+        border-radius: var(--he-radius-badge, 999px);
+        border: 1px solid var(--he-border-strong);
+        background: var(--he-surface-bg);
+        color: var(--he-text);
+        font: inherit;
+        font-size: 12px;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        transition: border-color 0.18s ease, transform 0.18s ease;
+      }
+
+      body:not(.is-touring) .easter-chip:hover {
+        border-color: var(--he-ink);
+        transform: translateY(-1px);
+      }
+
+      body.is-touring .easter-chip:hover {
+        border-color: var(--he-ink);
+      }
+
+      .easter-chip:active {
+        transform: scale(0.96);
+      }
+
+      .easter-chip.active {
+        border-color: var(--he-ink);
+        box-shadow: 0 0 0 1px var(--he-ink);
+      }
+
+      .chip-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        border: 1px solid var(--he-border-strong);
+      }
+
+      /* === 卷三：案头引用 === */
+      .code-folio {
+        border-radius: var(--he-radius-md, 9px);
+        border: 1px solid var(--he-border);
+        background: var(--he-panel-bg);
+        box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+        overflow: hidden;
+      }
+
+      .code-folio-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 18px;
+        border-bottom: 1px solid var(--he-border);
+        background: var(--he-header-bg);
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .code-folio-pre {
+        margin: 0;
+        padding: 20px 22px;
+        overflow-x: auto;
+        font-size: 13px;
+        line-height: 1.7;
+        color: var(--he-text);
+        background: var(--he-surface-bg);
+      }
+
+      /* 卷尾落款 */
+      .colophon {
+        padding: 36px 0 52px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        color: var(--he-text-secondary);
+      }
+
+      @media (max-width: 1080px) {
+        .classic-slips {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 900px) {
+        .scroll-wrap {
+          padding: 0 20px;
+        }
+        .hero-layout,
+        .craft-grid,
+        .seasons-scroll {
+          grid-template-columns: 1fr;
+        }
+        .brand-state {
+          display: none;
+        }
+      }
+
+      /* 窄屏（≤640px，覆盖 390 / 375 / 360 / 320px）：书眉收敛为单一拾色器入口，零重叠零溢出（S1） */
+      @media (max-width: 640px) {
+        .scroll-wrap {
+          padding: 0 14px;
+        }
+        .masthead-actions .ink-tabs,
+        .masthead-actions .v-sep {
+          display: none;
+        }
+        .brand-title {
+          font-size: 16px;
+          letter-spacing: 0.12em;
+        }
+        .hero-scroll {
+          padding: 32px 0 44px;
+        }
+        .folio-head {
+          flex-direction: column;
+          gap: 16px;
+        }
+        .vertical-title-col {
+          flex-direction: row;
+          border-right: none;
+          border-bottom: 1px solid var(--he-accent-line);
+          padding-right: 0;
+          padding-bottom: 12px;
+          width: 100%;
+          justify-content: flex-start;
+        }
+        .vertical-term,
+        .vertical-seal {
+          writing-mode: horizontal-tb;
+        }
+        .vertical-term {
+          font-size: 40px;
+        }
+        .pigment-row,
+        .bookmark-grid {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .classic-slips {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 8px;
+        }
+        .chapter {
+          padding: 44px 0;
+        }
+        .chapter-title {
+          font-size: 22px;
+        }
+        .season-panel {
+          padding: 14px;
+        }
+      }
+
+      @media (max-width: 350px) {
+        .classic-slips {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+    </style>
+  </head>
+  <body class="he-app">
+    <a class="skip-link" href="#palettes">跳至传统色谱</a>
+    <span id="live-announcer" class="sr-only" role="status" aria-live="polite"></span>
+    <div class="he-ribbon" aria-hidden="true"></div>
+
+    <!-- 书眉 -->
+    <header class="masthead">
+      <div class="scroll-wrap masthead-inner">
+        <div class="brand-colophon">
+          <span class="chop serif" aria-hidden="true">合</span>
+          <span class="brand-title serif">合社色谱</span>
+          <span id="live-status" class="brand-state">昼 · 笺纸 · 立春·迎春黄</span>
+        </div>
+
+        <div class="masthead-actions">
+          <div class="ink-tabs" id="nav-texture-switch" role="group" aria-label="材质切换">
+            <button type="button" class="ink-tab" data-he-set-texture="paper" aria-pressed="false">笺纸</button>
+            <button type="button" class="ink-tab" data-he-set-texture="porcelain" aria-pressed="false">瓷釉</button>
+            <button type="button" class="ink-tab" data-he-set-texture="seal" aria-pressed="false">墨印</button>
+          </div>
+          <span class="v-sep" aria-hidden="true"></span>
+          <div class="ink-tabs" id="nav-mode-switch" role="group" aria-label="明暗切换">
+            <button type="button" class="ink-tab" data-he-set-mode="light" aria-pressed="false">昼</button>
+            <button type="button" class="ink-tab" data-he-set-mode="dark" aria-pressed="false">夜</button>
+            <button type="button" class="ink-tab" data-he-set-mode="auto" aria-pressed="false">随天</button>
+          </div>
+          <he-theme-picker show-texture="true" show-solar-terms="true"></he-theme-picker>
+        </div>
+      </div>
+    </header>
+
+    <!-- 卷首：四时山水画卷 -->
+    <section class="hero-scroll" aria-label="四时节气色卷">
+      <div class="hero-wash" aria-hidden="true"></div>
+
+      <svg class="mountains-bg" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+        <path
+          d="M0,165 C180,105 320,145 520,98 C720,52 880,138 1120,82 C1260,50 1360,92 1440,78 L1440,220 L0,220 Z"
+          fill="var(--he-swatch)"
+          opacity="0.09"
+        />
+        <path
+          d="M0,185 C220,138 390,170 610,124 C830,78 1020,156 1240,118 C1340,102 1395,124 1440,114 L1440,220 L0,220 Z"
+          fill="var(--he-ink)"
+          opacity="0.065"
+        />
+        <path
+          d="M0,206 C260,176 480,196 760,168 C1020,142 1220,188 1440,162 L1440,220 L0,220 Z"
+          fill="var(--he-ink)"
+          opacity="0.045"
+        />
+      </svg>
+
+      <div class="scroll-wrap hero-layout">
+        <div class="folio-left">
+          <div class="folio-head">
+            <div class="vertical-title-col">
+              <h1 id="hero-vertical-term" class="vertical-term serif">立春</h1>
+              <span id="hero-vertical-seal" class="vertical-seal serif">东风解冻</span>
+            </div>
+
+            <div class="folio-prose">
+              <div id="hero-kicker" class="folio-kicker serif">四时物候色卷 · 暖色温 · 笺纸</div>
+              <h2 id="hero-palette-name" class="folio-color-title serif">立春 · 迎春黄</h2>
+              <p id="hero-palette-note" class="folio-desc">
+                以明暗、质感、色彩三轴正交构筑东方界面气韵。双轨校色令素雪与暗墨皆清朗可读，三十秒内于 OKLab 色彩空间徐徐铺展二十四节气流转。
+              </p>
+
+              <div class="pigment-row">
+                <div class="pigment-slip">
+                  <span id="sw-swatch" class="pigment-bar"></span>
+                  <div class="pigment-meta">
+                    <span class="pigment-name serif">本色</span>
+                    <span id="hex-swatch" class="pigment-code mono">#E9C358</span>
+                  </div>
+                </div>
+                <div class="pigment-slip">
+                  <span id="sw-primary" class="pigment-bar"></span>
+                  <div class="pigment-meta">
+                    <span class="pigment-name serif">填色</span>
+                    <span id="hex-primary" class="pigment-code mono">#966C0F</span>
+                  </div>
+                </div>
+                <div class="pigment-slip">
+                  <span id="sw-ink" class="pigment-bar"></span>
+                  <div class="pigment-meta">
+                    <span class="pigment-name serif">墨字</span>
+                    <span id="hex-ink" class="pigment-code mono">#7E5908</span>
+                  </div>
+                </div>
+                <div class="pigment-slip">
+                  <span id="sw-seal" class="pigment-bar"></span>
+                  <div class="pigment-meta">
+                    <span class="pigment-name serif">印泥</span>
+                    <span id="hex-seal" class="pigment-code mono">#4C8565</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 四时行旅细丝控制条（节拍递增排序：十五秒 / 三十秒 / 一分钟，滑块支持键盘操作） -->
+          <div class="journey-strip">
+            <div class="journey-controls">
+              <div class="journey-btns">
+                <button type="button" id="btn-tour-toggle" class="he-btn he-btn-primary">暂歇巡礼</button>
+                <button type="button" id="btn-today" class="he-btn">归今日节气</button>
+              </div>
+              <div class="ink-tabs" id="speed-switch" role="group" aria-label="巡礼节拍">
+                <button type="button" class="ink-tab" data-duration="15000" aria-pressed="false">十五秒</button>
+                <button type="button" class="ink-tab active" data-duration="30000" aria-pressed="true">三十秒</button>
+                <button type="button" class="ink-tab" data-duration="60000" aria-pressed="false">一分钟</button>
+              </div>
+            </div>
+
+            <div
+              id="tour-track"
+              class="silk-track"
+              role="slider"
+              tabindex="0"
+              aria-label="二十四节气巡礼进度（左右方向键切换节气）"
+              aria-valuemin="1"
+              aria-valuemax="24"
+              aria-valuenow="1"
+              aria-valuetext="第一气 立春·迎春黄"
+              title="点击或使用方向键定位任意节气"
+            >
+              <div class="silk-line">
+                <div id="tour-fill" class="silk-fill"></div>
+                <div id="tour-bead" class="silk-bead"></div>
+              </div>
+            </div>
+
+            <div class="journey-foot">
+              <span id="tour-step-label" class="serif">第一气 · 立春·迎春黄</span>
+              <span id="tour-timer" class="mono">00.0s / 30.0s</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 古典圭表二十四节气星盘（节点全部可聚焦与键盘选择，浅色圆点带清晰描边） -->
+        <div class="astrolabe-wrap">
+          <div class="astrolabe-stage">
+            <svg id="solar-dial" class="astrolabe-svg" viewBox="0 0 400 400" role="group" aria-label="二十四节气选色星盘">
+              <circle cx="200" cy="200" r="154" fill="none" stroke="var(--he-border)" stroke-width="1" />
+              <circle cx="200" cy="200" r="138" fill="none" stroke="var(--he-border-strong)" stroke-width="0.9" stroke-dasharray="2 5" />
+              <circle cx="200" cy="200" r="108" fill="none" stroke="var(--he-border)" stroke-width="0.8" />
+              <line x1="200" y1="36" x2="200" y2="86" stroke="var(--he-border)" stroke-width="0.8" />
+              <line x1="200" y1="314" x2="200" y2="364" stroke="var(--he-border)" stroke-width="0.8" />
+              <line x1="36" y1="200" x2="86" y2="200" stroke="var(--he-border)" stroke-width="0.8" />
+              <line x1="314" y1="200" x2="364" y2="200" stroke="var(--he-border)" stroke-width="0.8" />
+
+              <text x="200" y="102" text-anchor="middle" font-size="12" fill="var(--he-text-secondary)" opacity="0.7" class="serif">春</text>
+              <text x="296" y="204" text-anchor="middle" font-size="12" fill="var(--he-text-secondary)" opacity="0.7" class="serif">夏</text>
+              <text x="200" y="304" text-anchor="middle" font-size="12" fill="var(--he-text-secondary)" opacity="0.7" class="serif">秋</text>
+              <text x="104" y="204" text-anchor="middle" font-size="12" fill="var(--he-text-secondary)" opacity="0.7" class="serif">冬</text>
+
+              <circle
+                id="dial-arc"
+                cx="200"
+                cy="200"
+                r="138"
+                fill="none"
+                stroke="var(--he-ink)"
+                stroke-width="2"
+                stroke-linecap="round"
+                transform="rotate(-90 200 200)"
+              />
+
+              <g id="dial-nodes"></g>
+
+              <g id="dial-pointer" transform="rotate(0 200 200)">
+                <line x1="200" y1="90" x2="200" y2="62" stroke="var(--he-seal)" stroke-width="1.6" stroke-linecap="round" />
+                <circle cx="200" cy="62" r="4.5" fill="var(--he-seal)" stroke="var(--he-panel-bg)" stroke-width="1.8" />
+              </g>
+            </svg>
+
+            <div class="astrolabe-moon">
+              <div id="dial-season" class="moon-season serif">春季 · 暖色温</div>
+              <div id="dial-term" class="moon-term serif">立春</div>
+              <div id="dial-phenology" class="moon-phenology serif">东风解冻</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main class="scroll-wrap">
+      <!-- 卷一：三境材质 -->
+      <section class="chapter" id="textures" aria-labelledby="heading-textures">
+        <div class="chapter-head">
+          <div class="chapter-title-group">
+            <span class="chapter-num serif">卷一</span>
+            <h2 id="heading-textures" class="chapter-title serif">三境材质 · 器物小景</h2>
+          </div>
+          <p class="chapter-note">色彩随节气更迭时，笺纸与瓷釉依冷暖微调底温，墨印常保素灰净洁。点击任意卡片切至该境。</p>
+        </div>
+
+        <div class="craft-grid" id="texture-cards">
+          <!-- 笺纸：日历黄历小笺 -->
+          <div
+            class="craft-specimen"
+            data-he-texture="paper"
+            data-pick-texture="paper"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label="切换全页为笺纸质感：温润宣纸底，宜日历与阅读"
+          >
+            <div class="craft-top">
+              <div>
+                <div class="craft-name serif">笺纸</div>
+                <div class="craft-sub">温润宣纸底 · 宜日历与阅读</div>
+              </div>
+              <span class="craft-stamp serif" aria-hidden="true">笺</span>
+            </div>
+            <div class="artifact-card">
+              <div class="almanac-mini">
+                <span class="almanac-day serif">廿四</span>
+                <div class="almanac-lunar">
+                  <div>丙午年 · <span class="he-text-ink" id="specimen-term-1">立春</span></div>
+                  <div>微染宣底 · 柔影圆角</div>
+                </div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 8px">
+                <div class="yiji-row">
+                  <span class="he-badge">宜</span>
+                  <span class="he-text-muted">会友 · 煮茶 · 观四时色</span>
+                </div>
+                <div class="yiji-row">
+                  <span class="he-badge-seal">印</span>
+                  <span class="he-text-muted">双色呼应 · 柔光不刺目</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 瓷釉：宋瓷雅器小景 -->
+          <div
+            class="craft-specimen"
+            data-he-texture="porcelain"
+            data-pick-texture="porcelain"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label="切换全页为瓷釉质感：暖牙白与冷月白，顶边一缕釉光"
+          >
+            <div class="craft-top">
+              <div>
+                <div class="craft-name serif">瓷釉</div>
+                <div class="craft-sub">暖牙白与冷月白 · 顶边一缕釉光</div>
+              </div>
+              <span class="craft-stamp serif" aria-hidden="true">釉</span>
+            </div>
+            <div class="artifact-card">
+              <div class="porcelain-verse serif">雨过天青云破处，这般颜色做将来。</div>
+              <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+                <span class="he-badge">器物方印</span>
+                <button type="button" id="btn-demo-tianqing" class="he-btn he-btn-primary">赏天青</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 墨印：极简秘钥工具小景 -->
+          <div
+            class="craft-specimen"
+            data-he-texture="seal"
+            data-pick-texture="seal"
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label="切换全页为墨印质感：零染色纯灰，顶丝点睛，宜效率工具"
+          >
+            <div class="he-ribbon specimen-ribbon" aria-hidden="true"></div>
+            <div class="craft-top">
+              <div>
+                <div class="craft-name serif">墨印</div>
+                <div class="craft-sub">零染色纯灰 · 顶丝点睛 · 宜效率工具</div>
+              </div>
+              <span class="craft-stamp serif" aria-hidden="true">印</span>
+            </div>
+            <div class="artifact-card">
+              <div>
+                <div class="otp-code-row">
+                  <div>
+                    <div class="he-text-muted" style="font-size: 12px; margin-bottom: 2px">合社秘钥 · GitHub</div>
+                    <div class="otp-digits mono">482 916</div>
+                  </div>
+                  <span class="he-badge-seal mono">24s</span>
+                </div>
+                <div id="otp-demo-hint" class="specimen-hint" aria-live="polite"></div>
+              </div>
+              <div style="display: flex; gap: 8px">
+                <button type="button" id="btn-demo-copy-otp" class="he-btn he-btn-primary" style="flex: 1">复制秘钥</button>
+                <button type="button" id="btn-demo-manage-otp" class="he-btn" style="flex: 1">管理</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 卷二：传统色谱 -->
+      <section class="chapter" id="palettes" aria-labelledby="heading-palettes">
+        <div class="chapter-head">
+          <div class="chapter-title-group">
+            <span class="chapter-num serif">卷二</span>
+            <h2 id="heading-palettes" class="chapter-title serif">传统色谱 · 四时二十四气</h2>
+          </div>
+          <p class="chapter-note">七彩传统色与阴阳一体水墨共成八色，加四时流转共九格；色卡小方点为双色点睛印泥。</p>
+        </div>
+
+        <div id="static-palettes" class="classic-slips"></div>
+        <div id="season-palettes" class="seasons-scroll"></div>
+        <div id="special-palettes" class="easter-strip"></div>
+      </section>
+
+      <!-- 卷三：案头引用 -->
+      <section class="chapter" id="usage" aria-labelledby="heading-usage">
+        <div class="chapter-head">
+          <div class="chapter-title-group">
+            <span class="chapter-num serif">卷三</span>
+            <h2 id="heading-usage" class="chapter-title serif">案头引用 · 跨端接入</h2>
+          </div>
+          <p class="chapter-note">CSS 优先、零运行时依赖，原生、Vue 3 与 Svelte 皆可按需取用。</p>
+        </div>
+
+        <div class="code-folio">
+          <div class="code-folio-head">
+            <div class="ink-tabs" id="code-tab-switch" role="tablist" aria-label="框架接入代码">
+              <button type="button" class="ink-tab active" role="tab" aria-selected="true" data-code-tab="css">纯 CSS</button>
+              <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="vanilla">原生 JS</button>
+              <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="vue">Vue 3</button>
+              <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="svelte">Svelte</button>
+            </div>
+            <button type="button" id="btn-copy-code" class="he-btn">誊录代码</button>
+          </div>
+          <pre class="code-folio-pre mono" role="tabpanel"><code id="code-content"></code></pre>
+        </div>
+      </section>
+
+      <footer class="colophon serif">
+        <span>合社色谱 · @heshe/theme · 明暗 × 质感 × 色彩</span>
+        <span>兼容 uTools 8 · 原生 · Vue 3 · Svelte</span>
+      </footer>
+    </main>
+
+    <script type="module">
+      import {
+        getDefaultThemeManager,
+        BUILTIN_PALETTES,
+        SOLAR_PALETTES,
+        SOLAR_PALETTES_BY_SEASON,
+        FESTIVAL_PALETTES,
+        EASTER_PALETTES,
+        resolvePaletteConfig,
+        interpolatePalettes,
+        toHex,
+      } from '/src/index.js';
+      import '/src/auto.js';
+      import '/src/picker.js';
+
+      const manager = getDefaultThemeManager();
+
+      const TONE_LABELS = { warm: '暖色温', cool: '冷色温', neutral: '中性色温' };
+      const MODE_LABELS = { light: '昼', dark: '夜' };
+      const SEASON_POEMS = {
+        春: '东风解冻 · 桃李初芳',
+        夏: '长昼晴明 · 碧水微萤',
+        秋: '凉风清肃 · 丹枫桂香',
+        冬: '素雪寒松 · 一阳初生',
+      };
+      const CN_NUMS = [
+        '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二',
+        '十三', '十四', '十五', '十六', '十七', '十八', '十九', '二十', '廿一', '廿二', '廿三', '廿四',
+      ];
+
+      // DOM 引用
+      const announcerEl = document.getElementById('live-announcer');
+      const liveStatusEl = document.getElementById('live-status');
+      const heroVerticalTermEl = document.getElementById('hero-vertical-term');
+      const heroVerticalSealEl = document.getElementById('hero-vertical-seal');
+      const heroKickerEl = document.getElementById('hero-kicker');
+      const heroNameEl = document.getElementById('hero-palette-name');
+      const heroNoteEl = document.getElementById('hero-palette-note');
+      const specimenTerm1El = document.getElementById('specimen-term-1');
+      const swSwatchEl = document.getElementById('sw-swatch');
+      const swPrimaryEl = document.getElementById('sw-primary');
+      const swInkEl = document.getElementById('sw-ink');
+      const swSealEl = document.getElementById('sw-seal');
+      const hexSwatchEl = document.getElementById('hex-swatch');
+      const hexPrimaryEl = document.getElementById('hex-primary');
+      const hexInkEl = document.getElementById('hex-ink');
+      const hexSealEl = document.getElementById('hex-seal');
+      const btnTourToggle = document.getElementById('btn-tour-toggle');
+      const btnToday = document.getElementById('btn-today');
+      const tourTrack = document.getElementById('tour-track');
+      const tourFill = document.getElementById('tour-fill');
+      const tourBead = document.getElementById('tour-bead');
+      const tourStepLabel = document.getElementById('tour-step-label');
+      const tourTimer = document.getElementById('tour-timer');
+      const dialArc = document.getElementById('dial-arc');
+      const dialNodesEl = document.getElementById('dial-nodes');
+      const dialPointer = document.getElementById('dial-pointer');
+      const dialSeason = document.getElementById('dial-season');
+      const dialTerm = document.getElementById('dial-term');
+      const dialPhenology = document.getElementById('dial-phenology');
+      const staticPalettesEl = document.getElementById('static-palettes');
+      const seasonPalettesEl = document.getElementById('season-palettes');
+      const specialPalettesEl = document.getElementById('special-palettes');
+
+      function announce(msg) {
+        announcerEl.textContent = '';
+        requestAnimationFrame(() => {
+          announcerEl.textContent = msg;
+        });
+      }
+
+      const CIRCUMFERENCE = 2 * Math.PI * 138;
+      dialArc.setAttribute('stroke-dasharray', `${CIRCUMFERENCE}`);
+
+      // === 构建 24 节气古典星盘节点（支持键盘聚焦、大点击区、清晰描边，M6） ===
+      const dialNodeEls = [];
+      SOLAR_PALETTES.forEach((item, idx) => {
+        const angleDeg = (idx / 24) * 360 - 90;
+        const rad = (angleDeg * Math.PI) / 180;
+        const cx = 200 + 138 * Math.cos(rad);
+        const cy = 200 + 138 * Math.sin(rad);
+        const lx = 200 + 172 * Math.cos(rad);
+        const ly = 200 + 172 * Math.sin(rad);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.classList.add('dial-node');
+        g.setAttribute('role', 'button');
+        g.setAttribute('tabindex', '0');
+        g.setAttribute('aria-label', `${item.name}，${item.phenology}`);
+
+        const title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+        title.textContent = `${item.name} · ${item.phenology}`;
+
+        // 扩大点击命中区至 28px，便于鼠标与触屏点击
+        const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        hit.setAttribute('cx', cx.toFixed(1));
+        hit.setAttribute('cy', cy.toFixed(1));
+        hit.setAttribute('r', '14');
+        hit.setAttribute('fill', 'transparent');
+
+        // 外轮廓环：保证大雪、月白等浅色节点在浅底上也有清晰边界
+        const rim = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        rim.setAttribute('cx', cx.toFixed(1));
+        rim.setAttribute('cy', cy.toFixed(1));
+        rim.setAttribute('r', '7.2');
+        rim.setAttribute('fill', 'none');
+        rim.setAttribute('stroke', 'var(--he-border-strong)');
+        rim.setAttribute('stroke-width', '1');
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', cx.toFixed(1));
+        circle.setAttribute('cy', cy.toFixed(1));
+        circle.setAttribute('r', '5.8');
+        circle.setAttribute('fill', item.swatch);
+        circle.setAttribute('stroke', 'var(--he-panel-bg)');
+        circle.setAttribute('stroke-width', '1.4');
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', lx.toFixed(1));
+        label.setAttribute('y', (ly + 4).toFixed(1));
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-size', '11.5');
+        label.setAttribute('fill', 'var(--he-text-secondary)');
+        label.classList.add('serif');
+        label.textContent = item.term;
+
+        const pickTerm = () => {
+          pauseTour();
+          syncProgressIndicator(idx / 24, idx);
+          manager.setPalette(item.id);
+          announce(`已锁定 ${item.name}`);
+        };
+
+        g.append(title, hit, rim, circle, label);
+        g.addEventListener('click', pickTerm);
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pickTerm();
+          }
+        });
+        dialNodesEl.appendChild(g);
+        dialNodeEls.push({ g, rim, circle, label, item });
+      });
+
+      // === 构建 1 + 8 传统竖式色笺（R5：缩短月白副题避免截断并补 title） ===
+      for (const item of BUILTIN_PALETTES) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'color-slip';
+        btn.setAttribute('data-palette-pick', item.id);
+        btn.setAttribute('aria-current', 'false');
+        const fullNote = item.dynamic ? '随二十四气' : item.note || '';
+        const shortNote = item.id === 'ink' ? '白宣落墨' : fullNote;
+        btn.title = `${item.name} · ${fullNote}`;
+        const sealDotHtml = item.seal
+          ? `<span class="slip-seal-dot" style="background:${item.seal}" aria-hidden="true"></span>`
+          : '';
+        btn.innerHTML = `
+          <div class="slip-swatch" style="background:${item.swatch}">${sealDotHtml}</div>
+          <div class="slip-body">
+            <span class="slip-name serif">${item.name}</span>
+            <span class="slip-sub">${shortNote}</span>
+          </div>
+        `;
+        btn.addEventListener('click', () => {
+          pauseTour();
+          manager.setPalette(item.id);
+          announce(`已切换配色为 ${item.name}`);
+        });
+        btn.addEventListener('mouseenter', () => {
+          if (!tourRunning) manager.setPreview(item.id);
+        });
+        btn.addEventListener('mouseleave', () => {
+          if (!tourRunning) manager.clearPreview();
+        });
+        staticPalettesEl.appendChild(btn);
+      }
+
+      // === 构建四季 24 节气书签卷 ===
+      for (const group of SOLAR_PALETTES_BY_SEASON) {
+        const panel = document.createElement('div');
+        panel.className = 'season-panel';
+        panel.innerHTML = `
+          <div class="season-panel-head">
+            <span class="season-panel-title serif">${group.season} · 六气</span>
+            <span class="season-panel-sub serif">${SEASON_POEMS[group.season]}</span>
+          </div>
+          <div class="bookmark-grid"></div>
+        `;
+        const grid = panel.querySelector('.bookmark-grid');
+        for (const item of group.items) {
+          const idx = SOLAR_PALETTES.findIndex((s) => s.id === item.id);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'solar-bookmark';
+          btn.setAttribute('data-palette-pick', item.id);
+          btn.setAttribute('aria-current', 'false');
+          btn.title = `${item.name} · ${item.phenology}`;
+          btn.innerHTML = `
+            <span class="bm-stripe" style="background:${item.swatch}"></span>
+            <span class="bm-body">
+              <span class="bm-top">
+                <span class="bm-term serif">${item.term}</span>
+                <span class="bm-seal" style="background:${item.seal}" aria-hidden="true"></span>
+              </span>
+              <span class="bm-color">${item.name.split('·')[1] || item.name}</span>
+              <span class="bm-phenology serif">${item.phenology}</span>
+            </span>
+          `;
+          btn.addEventListener('click', () => {
+            pauseTour();
+            if (idx >= 0) syncProgressIndicator(idx / 24, idx);
+            manager.setPalette(item.id);
+            announce(`已锁定 ${item.name}`);
+          });
+          btn.addEventListener('mouseenter', () => {
+            if (!tourRunning) manager.setPreview(item.id);
+          });
+          btn.addEventListener('mouseleave', () => {
+            if (!tourRunning) manager.clearPreview();
+          });
+          grid.appendChild(btn);
+        }
+        seasonPalettesEl.appendChild(panel);
+      }
+
+      // 节日限定与隐藏雅色
+      const easterLabel = document.createElement('span');
+      easterLabel.className = 'easter-label serif';
+      easterLabel.textContent = '岁时彩蛋 · 节日与雅色：';
+      specialPalettesEl.appendChild(easterLabel);
+
+      for (const item of [...FESTIVAL_PALETTES, ...EASTER_PALETTES]) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'easter-chip serif';
+        chip.setAttribute('data-palette-pick', item.id);
+        chip.setAttribute('aria-current', 'false');
+        chip.innerHTML = `<span class="chip-dot" style="background:${item.swatch}"></span><span>${item.name}</span>`;
+        chip.title = item.note;
+        chip.addEventListener('click', () => {
+          pauseTour();
+          manager.setPalette(item.id);
+          announce(`已切换为 ${item.name}`);
+        });
+        chip.addEventListener('mouseenter', () => {
+          if (!tourRunning) manager.setPreview(item.id);
+        });
+        chip.addEventListener('mouseleave', () => {
+          if (!tourRunning) manager.clearPreview();
+        });
+        specialPalettesEl.appendChild(chip);
+      }
+
+      // === 卷一：三境标本卡整卡切换（含键盘） + 内部三个演示按钮独立响应不冒泡（S2） ===
+      for (const card of document.querySelectorAll('[data-pick-texture]')) {
+        const pickTex = () => {
+          const tex = card.getAttribute('data-pick-texture');
+          manager.setTexture(tex);
+          announce(`已切换材质为 ${manager.getState().textureConfig.name}`);
+        };
+        card.addEventListener('click', (e) => {
+          if (e.target instanceof Element && e.target.closest('button')) return;
+          pickTex();
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.target instanceof Element && e.target.closest('button')) return;
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            pickTex();
+          }
+        });
+      }
+
+      const btnDemoTianqing = document.getElementById('btn-demo-tianqing');
+      btnDemoTianqing.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pauseTour();
+        manager.setPalette('tianqing');
+        document.getElementById('palettes').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        announce('已为你展示传统色「天青」');
+      });
+
+      const btnDemoCopyOtp = document.getElementById('btn-demo-copy-otp');
+      const btnDemoManageOtp = document.getElementById('btn-demo-manage-otp');
+      const otpDemoHint = document.getElementById('otp-demo-hint');
+      let otpHintTimer = 0;
+
+      const flashOtpHint = (text) => {
+        otpDemoHint.textContent = text;
+        clearTimeout(otpHintTimer);
+        otpHintTimer = setTimeout(() => {
+          otpDemoHint.textContent = '';
+        }, 2200);
+      };
+
+      btnDemoCopyOtp.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        try {
+          await navigator.clipboard.writeText('482916');
+          btnDemoCopyOtp.textContent = '已复制';
+          flashOtpHint('已复制示例秘钥 482916');
+          announce('已复制示例秘钥 482916');
+        } catch {
+          btnDemoCopyOtp.textContent = '复制失败';
+          flashOtpHint('剪贴板受限，可手动记下 482916');
+          announce('复制失败，请手动复制');
+        }
+        setTimeout(() => {
+          btnDemoCopyOtp.textContent = '复制秘钥';
+        }, 1800);
+      });
+
+      btnDemoManageOtp.addEventListener('click', (e) => {
+        e.stopPropagation();
+        flashOtpHint('此为墨印材质示例，实装可接入 he-otp');
+        announce('此为墨印材质示例');
+      });
+
+      // === 30 秒二十四节气 OKLab 连续流转引擎 ===
+      let tourDuration = 30000;
+      let tourElapsed = 0;
+      let tourRunning = false;
+      let inTourFrame = false;
+      let lastFrameTs = 0;
+      let rafId = 0;
+
+      function easeSolarSegment(localT) {
+        const dwell = 0.3;
+        if (localT <= dwell) return 0;
+        const u = (localT - dwell) / (1 - dwell);
+        return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      }
+
+      // 统一绘制进度条、滑块游标与 ARIA 读数（M1、M7）
+      function syncProgressIndicator(ratio, termIdx) {
+        const clamped = Math.max(0, Math.min(0.9999, ratio));
+        tourElapsed = clamped * tourDuration;
+        const pct = `${(clamped * 100).toFixed(2)}%`;
+        tourFill.style.width = pct;
+        tourBead.style.left = pct;
+        const safeIdx = typeof termIdx === 'number' ? termIdx : Math.floor(clamped * 24) % 24;
+        const termItem = SOLAR_PALETTES[safeIdx];
+        tourTrack.setAttribute('aria-valuenow', String(safeIdx + 1));
+        tourTrack.setAttribute('aria-valuetext', `第${CN_NUMS[safeIdx]}气 ${termItem.name}`);
+      }
+
+      function updateVisualReadout(activePalette, state, progressOverride = null) {
+        const modeLabel = MODE_LABELS[state.resolvedMode];
+        const texLabel = state.textureConfig.name;
+        const toneLabel = TONE_LABELS[activePalette.tone || state.tone] || '中性色温';
+        const prefix = tourRunning ? '巡礼中 · ' : '';
+
+        liveStatusEl.textContent = `${prefix}${modeLabel} · ${texLabel} · ${activePalette.name}`;
+        heroKickerEl.textContent = `${activePalette.season ? `${activePalette.season}季物候` : '中国传统色'} · ${toneLabel} · ${texLabel}`;
+        heroVerticalTermEl.textContent = activePalette.solarTerm || activePalette.baseName || activePalette.name;
+        heroVerticalSealEl.textContent = activePalette.phenology || activePalette.note.slice(0, 4) || '合社雅色';
+        heroNameEl.textContent = activePalette.name.replace('·', ' · ');
+        heroNoteEl.textContent = `${activePalette.note || '传统色双轨校色'}。明暗与质感正交独立，主填色与墨字皆依 WCAG AA 校准，于昼夜纸釉间自然生韵。`;
+        specimenTerm1El.textContent = activePalette.solarTerm || activePalette.name;
+
+        const swHex = toHex(activePalette.swatch);
+        const fillHex = toHex(activePalette.fill || activePalette.primaryColor);
+        const inkHex = toHex(activePalette.ink || activePalette.accentColor);
+        const sealVal = state.tokens['--he-seal'] || activePalette.seal;
+        const sealHex = toHex(sealVal);
+
+        swSwatchEl.style.background = activePalette.swatch;
+        swPrimaryEl.style.background = activePalette.fill || activePalette.primaryColor;
+        swInkEl.style.background = activePalette.ink || activePalette.accentColor;
+        swSealEl.style.background = sealVal;
+        hexSwatchEl.textContent = swHex.toUpperCase();
+        hexPrimaryEl.textContent = fillHex.toUpperCase();
+        hexInkEl.textContent = inkHex.toUpperCase();
+        hexSealEl.textContent = sealHex.toUpperCase();
+
+        const solarIdx = SOLAR_PALETTES.findIndex((s) => s.term === activePalette.solarTerm);
+        dialSeason.textContent = activePalette.season
+          ? `${activePalette.season}季 · ${toneLabel}`
+          : `传统静态色 · ${toneLabel}`;
+        dialTerm.textContent = activePalette.solarTerm || activePalette.baseName || activePalette.name;
+        dialPhenology.textContent = activePalette.phenology || activePalette.note || '';
+
+        const prog =
+          progressOverride !== null
+            ? progressOverride
+            : solarIdx >= 0
+              ? solarIdx / 24
+              : 0;
+        dialArc.setAttribute('stroke-dashoffset', `${CIRCUMFERENCE * (1 - prog)}`);
+        dialPointer.setAttribute('transform', `rotate(${(prog * 360).toFixed(2)} 200 200)`);
+
+        if (progressOverride === null && solarIdx >= 0) {
+          syncProgressIndicator(solarIdx / 24, solarIdx);
+        }
+
+        dialNodeEls.forEach(({ rim, circle, label, item }, i) => {
+          const isActive = item.term === activePalette.solarTerm;
+          circle.setAttribute('r', isActive ? '8' : '5.8');
+          rim.setAttribute('r', isActive ? '9.6' : '7.2');
+          label.setAttribute('fill', isActive ? 'var(--he-ink)' : 'var(--he-text-secondary)');
+          label.setAttribute('font-weight', isActive ? '700' : '400');
+          if (isActive && progressOverride === null) {
+            tourStepLabel.textContent = `已驻留 · 第${CN_NUMS[i]}气 · ${item.name}`;
+          }
+        });
+      }
+
+      function applyTourFrame(elapsedMs) {
+        inTourFrame = true;
+        try {
+          const progress = (elapsedMs % tourDuration) / tourDuration;
+          const scaled = progress * 24;
+          const idx = Math.floor(scaled) % 24;
+          const nextIdx = (idx + 1) % 24;
+          const blend = easeSolarSegment(scaled - Math.floor(scaled));
+
+          const state = manager.getState();
+          const palA = resolvePaletteConfig(SOLAR_PALETTES[idx].id, { isDark: state.isDark });
+          const palB = resolvePaletteConfig(SOLAR_PALETTES[nextIdx].id, { isDark: state.isDark });
+          const interpolated = interpolatePalettes(palA, palB, blend);
+
+          const nextState = manager.setTransientPalette(interpolated, { notify: false });
+          updateVisualReadout(interpolated, nextState, progress);
+
+          const displayIdx = blend < 0.5 ? idx : nextIdx;
+          syncProgressIndicator(progress, displayIdx);
+          tourStepLabel.textContent = `第${CN_NUMS[displayIdx]}气 · ${SOLAR_PALETTES[displayIdx].name}`;
+          tourTimer.textContent = `${((elapsedMs % tourDuration) / 1000).toFixed(1).padStart(4, '0')}s / ${(tourDuration / 1000).toFixed(1)}s`;
+        } finally {
+          inTourFrame = false;
+        }
+      }
+
+      function renderTourFrame(ts) {
+        if (!tourRunning) return;
+        if (!lastFrameTs) lastFrameTs = ts;
+        const dt = Math.min(100, ts - lastFrameTs);
+        lastFrameTs = ts;
+        tourElapsed = (tourElapsed + dt) % tourDuration;
+        applyTourFrame(tourElapsed);
+        rafId = requestAnimationFrame(renderTourFrame);
+      }
+
+      function startTour() {
+        if (tourRunning) return;
+        tourRunning = true;
+        document.body.classList.add('is-touring');
+        lastFrameTs = 0;
+        btnTourToggle.textContent = '暂歇巡礼';
+        applyTourFrame(tourElapsed);
+        rafId = requestAnimationFrame(renderTourFrame);
+      }
+
+      function pauseTour({ clearTransient = true } = {}) {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        tourRunning = false;
+        document.body.classList.remove('is-touring');
+        btnTourToggle.textContent = '续行四时';
+        if (clearTransient) {
+          manager.clearTransientPalette();
+        }
+      }
+
+      btnTourToggle.addEventListener('click', () => {
+        if (tourRunning) pauseTour();
+        else startTour();
+      });
+
+      btnToday.addEventListener('click', () => {
+        pauseTour();
+        manager.setPalette('auto');
+        announce(`已回到今日节气 ${manager.getState().activePalette.name}`);
+      });
+
+      function seekToSolarIndex(idx) {
+        const normalized = ((idx % 24) + 24) % 24;
+        const ratio = normalized / 24;
+        syncProgressIndicator(ratio, normalized);
+        if (tourRunning) {
+          applyTourFrame(tourElapsed);
+        } else {
+          manager.setPalette(SOLAR_PALETTES[normalized].id);
+          announce(`已定位至第${CN_NUMS[normalized]}气 ${SOLAR_PALETTES[normalized].name}`);
+        }
+      }
+
+      tourTrack.addEventListener('click', (e) => {
+        const rect = tourTrack.getBoundingClientRect();
+        const ratio = Math.max(0, Math.min(0.9999, (e.clientX - rect.left) / rect.width));
+        const idx = Math.floor(ratio * 24) % 24;
+        syncProgressIndicator(ratio, idx);
+        if (tourRunning) {
+          applyTourFrame(tourElapsed);
+        } else {
+          manager.setPalette(SOLAR_PALETTES[idx].id);
+          announce(`已定位至 ${SOLAR_PALETTES[idx].name}`);
+        }
+      });
+
+      tourTrack.addEventListener('keydown', (e) => {
+        const curIdx = Math.max(0, Number(tourTrack.getAttribute('aria-valuenow') || 1) - 1);
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          seekToSolarIndex(curIdx + 1);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          seekToSolarIndex(curIdx - 1);
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          seekToSolarIndex(0);
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          seekToSolarIndex(23);
+        }
+      });
+
+      for (const btn of document.querySelectorAll('#speed-switch [data-duration]')) {
+        btn.addEventListener('click', () => {
+          const ratio = tourElapsed / tourDuration;
+          tourDuration = Number(btn.getAttribute('data-duration')) || 30000;
+          tourElapsed = ratio * tourDuration;
+          for (const b of document.querySelectorAll('#speed-switch [data-duration]')) {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-pressed', String(active));
+          }
+        });
+      }
+
+      document.addEventListener('he-palette-change', () => {
+        pauseTour({ clearTransient: false });
+      });
+
+      function syncStaticUI(state) {
+        for (const btn of document.querySelectorAll('#nav-mode-switch [data-he-set-mode]')) {
+          const active = btn.getAttribute('data-he-set-mode') === state.mode;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        }
+        for (const btn of document.querySelectorAll('#nav-texture-switch [data-he-set-texture]')) {
+          const active = btn.getAttribute('data-he-set-texture') === state.texture;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-pressed', String(active));
+        }
+        for (const card of document.querySelectorAll('[data-pick-texture]')) {
+          const active = card.getAttribute('data-pick-texture') === state.texture;
+          card.classList.toggle('is-current', active);
+          card.setAttribute('aria-pressed', String(active));
+        }
+        for (const btn of document.querySelectorAll('[data-palette-pick]')) {
+          const id = btn.getAttribute('data-palette-pick');
+          const active = id === state.paletteId;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-current', active ? 'true' : 'false');
+          if (id === 'ink') {
+            const nameEl = btn.querySelector('.slip-name');
+            if (nameEl) nameEl.textContent = state.isDark ? '水墨·玄墨' : '水墨·月白';
+          }
+        }
+        if (tourRunning && !inTourFrame) {
+          applyTourFrame(tourElapsed);
+        } else if (!tourRunning) {
+          updateVisualReadout(state.activePalette, state);
+          if (!state.activePalette.isSolarTerm) {
+            tourStepLabel.textContent = `已驻留 · ${state.activePalette.name}`;
+          }
+          tourTimer.textContent = `已暂歇 · ${(tourDuration / 1000).toFixed(0)}s 巡礼`;
+        }
+      }
+
+      manager.subscribe(syncStaticUI, { immediate: true });
+
+      // === 卷三：接入示例（含失败态自动回落与 aria-live 播报，R7） ===
+      const CODE_SNIPPETS = {
+        css: `<!-- 零 JS 纯 CSS：明暗 × 质感 × 色彩自由组合 -->
+<html lang="zh-CN" data-he-mode="light" data-he-texture="paper" data-he-palette="solar-qingming" data-he-tone="cool">
+  <head>
+    <link rel="stylesheet" href="@heshe/theme/index.css" />
+  </head>
+  <body class="he-app">
+    <div class="he-card">
+      <span class="he-badge-seal">桐始华</span>
+      <button class="he-btn he-btn-primary">清明 · 桐叶绿</button>
+    </div>
+  </body>
+</html>`,
+        vanilla: `import '@heshe/theme/index.css';
+import { createThemeManager } from '@heshe/theme';
+import '@heshe/theme/picker';
+
+// 例如 he-otp：锁定墨印质感 + 开启二十四节气或任选单色
+const theme = createThemeManager({
+  defaultMode: 'auto',
+  defaultTexture: 'seal',
+  allowedTextures: ['seal'],
+  defaultPalette: 'auto',
+});
+theme.init();
+
+// 也可直接锁定某个节气或静态传统色
+theme.setPalette('清明');`,
+        vue: `// main.js
+import { createApp } from 'vue';
+import '@heshe/theme/tokens.css';
+import '@heshe/theme/picker';
+import { createThemePlugin } from '@heshe/theme/vue';
+import App from './App.vue';
+
+createApp(App)
+  .use(createThemePlugin({
+    defaultTexture: 'paper',
+    storageKeys: { mode: 'calendar-color-mode', palette: 'calendar-theme' },
+  }))
+  .mount('#app');`,
+        svelte: `// theme.js
+import '@heshe/theme/tokens.css';
+import '@heshe/theme/picker';
+import { createThemeManager } from '@heshe/theme';
+import { createThemeStore } from '@heshe/theme/svelte';
+
+export const manager = createThemeManager({ defaultTexture: 'porcelain' });
+manager.init();
+export const theme = createThemeStore(manager);`,
+      };
+
+      const codeContentEl = document.getElementById('code-content');
+      const btnCopyCode = document.getElementById('btn-copy-code');
+      let currentCodeTab = 'css';
+      let copyResetTimer = 0;
+
+      function renderCodeTab(tab) {
+        currentCodeTab = tab;
+        codeContentEl.textContent = CODE_SNIPPETS[tab];
+        for (const btn of document.querySelectorAll('#code-tab-switch [data-code-tab]')) {
+          const active = btn.getAttribute('data-code-tab') === tab;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', String(active));
+        }
+      }
+
+      for (const btn of document.querySelectorAll('#code-tab-switch [data-code-tab]')) {
+        btn.addEventListener('click', () => renderCodeTab(btn.getAttribute('data-code-tab')));
+      }
+
+      btnCopyCode.addEventListener('click', async () => {
+        clearTimeout(copyResetTimer);
+        try {
+          await navigator.clipboard.writeText(CODE_SNIPPETS[currentCodeTab]);
+          btnCopyCode.textContent = '已誊录';
+          announce('代码已复制到剪贴板');
+          copyResetTimer = setTimeout(() => {
+            btnCopyCode.textContent = '誊录代码';
+          }, 1800);
+        } catch {
+          btnCopyCode.textContent = '请手动复制';
+          announce('剪贴板写入失败，请手动复制代码');
+          copyResetTimer = setTimeout(() => {
+            btnCopyCode.textContent = '誊录代码';
+          }, 2600);
+        }
+      });
+
+      renderCodeTab('css');
+
+      // S3：若用户已主动保存过具体配色（非 auto），刷新后停在已保存配色，不自动覆盖
+      const prefersReduced =
+        typeof window.matchMedia === 'function' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let storedPalette = null;
+      try {
+        storedPalette = localStorage.getItem('he-palette');
+      } catch {}
+      const hasLockedSavedPalette = Boolean(storedPalette && storedPalette !== 'auto');
+
+      if (!prefersReduced && !hasLockedSavedPalette) {
+        startTour();
+      } else {
+        btnTourToggle.textContent = '启程巡礼';
+      }
+    </script>
+  </body>
+</html>

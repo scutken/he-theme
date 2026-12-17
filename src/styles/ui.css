@@ -1,0 +1,231 @@
+/**
+ * @heshe/theme 可选轻量 UI 基础层（全量带 .he- 命名空间，零侵入原生标签）。
+ * 圆角、边框、高光、阴影与印章徽标自动响应 paper / porcelain / seal 三档质感与双轨色彩。
+ */
+
+.he-app {
+  background-color: var(--he-bg);
+  color: var(--he-text);
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+}
+
+.he-ribbon {
+  height: var(--he-ribbon-height, 0px);
+  width: 100%;
+  background-color: var(--he-primary);
+  transition: height 0.25s ease;
+}
+
+.he-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background-color: var(--he-header-bg);
+  border-bottom: var(--he-border-width, 1px) solid var(--he-border);
+}
+
+.he-panel {
+  background-color: var(--he-panel-bg);
+  border: var(--he-border-width, 1px) solid var(--he-border);
+  border-radius: var(--he-radius-md, 9px);
+  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-md);
+}
+
+.he-card {
+  background-color: var(--he-surface-bg);
+  border: var(--he-border-width, 1px) solid var(--he-border);
+  border-radius: var(--he-radius-md, 9px);
+  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+  padding: 16px 18px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.25s ease;
+}
+
+.he-card-tinted {
+  background-color: var(--he-card-tinted-bg, var(--he-accent-board-bg));
+  border: var(--he-border-width, 1px) solid var(--he-accent-soft-line);
+  border-radius: var(--he-radius-md, 9px);
+  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+  padding: 16px 18px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.25s ease;
+}
+
+.he-card-interactive {
+  cursor: pointer;
+}
+
+.he-card-interactive:hover {
+  border-color: var(--he-accent-line);
+  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-md);
+}
+
+.he-text-muted {
+  color: var(--he-text-secondary);
+}
+
+.he-text-accent,
+.he-text-ink {
+  color: var(--he-ink, var(--he-accent-text));
+}
+
+.he-text-seal {
+  color: var(--he-seal-text, var(--he-seal));
+}
+
+.he-divider {
+  height: 1px;
+  background-color: var(--he-border);
+  border: 0;
+  margin: 8px 0;
+}
+
+.he-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: var(--he-radius-sm, 6px);
+  border: var(--he-border-width, 1px) solid var(--he-border-strong);
+  background-color: var(--he-surface-bg);
+  color: var(--he-text);
+  font: inherit;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.12s ease, border-radius 0.25s ease;
+}
+
+.he-btn:hover {
+  background-color: var(--he-hover-bg);
+  border-color: var(--he-ink, var(--he-primary));
+}
+
+.he-btn:active {
+  background-color: var(--he-active-bg);
+  transform: scale(0.97);
+}
+
+.he-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.he-btn-primary {
+  background-color: var(--he-primary);
+  border-color: var(--he-primary-border, var(--he-primary));
+  color: var(--he-on-primary);
+}
+
+.he-btn-primary:hover {
+  background-color: var(--he-primary);
+  border-color: var(--he-primary-border, var(--he-primary));
+  opacity: 0.92;
+}
+
+.he-btn-ghost {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.he-btn-ghost:hover {
+  background-color: var(--he-hover-bg);
+  border-color: transparent;
+}
+
+.he-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: var(--he-radius-sm, 6px);
+  border: var(--he-border-width, 1px) solid transparent;
+  background-color: transparent;
+  color: var(--he-text);
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.he-icon-btn:hover,
+.he-icon-btn.active {
+  background-color: var(--he-hover-bg);
+  border-color: var(--he-ink, var(--he-primary));
+}
+
+.he-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: var(--he-radius-sm, 6px);
+  border: var(--he-border-width, 1px) solid var(--he-border-strong);
+  background-color: var(--he-surface-bg);
+  color: var(--he-text);
+  font: inherit;
+  font-size: 0.875rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.25s ease;
+}
+
+.he-input::placeholder {
+  color: var(--he-text-secondary);
+}
+
+.he-input:focus {
+  border-color: var(--he-ink, var(--he-primary));
+  box-shadow: 0 0 0 2px var(--he-primary-soft);
+}
+
+.he-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--he-radius-badge, 999px);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  background-color: var(--he-primary-soft);
+  color: var(--he-ink, var(--he-accent-text));
+}
+
+.he-badge-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: var(--he-radius-badge, 3px);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  background-color: var(--he-seal-soft, rgba(196, 71, 58, 0.12));
+  color: var(--he-seal-text, var(--he-seal));
+  border: 1px solid var(--he-seal-soft, rgba(196, 71, 58, 0.2));
+}
+
+.he-badge-interactive {
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.he-badge-interactive:hover {
+  background-color: var(--he-primary-soft-hover);
+}
+
+/* 细滚动条：统一使用 ::-webkit-scrollbar，避免 Chromium 下 scrollbar-width 回退原生粗条 */
+.he-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.he-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.he-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--he-scrollbar-thumb);
+  border-radius: 3px;
+}
+
+.he-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: var(--he-scrollbar-thumb-hover);
+}
