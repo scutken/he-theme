@@ -12,6 +12,7 @@ export interface MountThemePickerOptions {
   align?: 'left' | 'right';
   showMode?: boolean;
   showTexture?: boolean;
+  showMotion?: boolean;
   showPalette?: boolean;
   showSolarTerms?: boolean;
   tagName?: string;

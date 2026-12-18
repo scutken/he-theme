@@ -30,9 +30,14 @@ export interface TextureDefinition {
   absorbsTone: boolean;
   bgMix: { light: number; dark: number };
   surfaceMix: { light: number; dark: number };
+  surfaceAlpha: { light: number; dark: number };
+  backdrop: string;
+  paperGrain: number;
   radii: { sm: string; md: string; lg: string; badge: string };
   borderWidth: string;
   ribbonHeight: string;
+  coloredShadow: boolean;
+  pressTransform: string;
   light: TextureModeSpec;
   dark: TextureModeSpec;
 }

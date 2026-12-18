@@ -53,7 +53,9 @@ export {
 export { createMemoryStorage, createAutoStorage } from './storage.js';
 
 export {
+  BODY_FONT_STACK,
   DISPLAY_FONT_STACK,
+  MONO_FONT_STACK,
   NEUTRAL_TOKENS,
   computeModeTokens,
   computeTextureTokens,

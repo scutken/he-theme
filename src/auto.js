@@ -4,6 +4,8 @@
  *   data-he-set-mode="light|dark|auto"    切换明暗
  *   data-he-toggle-mode                   切换日间/夜间
  *   data-he-set-texture="paper|porcelain|seal" 切换质感
+ *   data-he-toggle-motion                 二态切换天象动效（开/关）
+ *   data-he-set-motion="on|off"           设置动效状态
  *   data-he-set-palette="red|auto|solar-qingming"（兼容 data-he-set-theme）切换色彩
  *   data-he-preview-palette="..."（兼容 data-he-preview-theme）悬停预览色彩
  */
@@ -45,6 +47,19 @@ export function bindDeclarativeControls(manager, root = typeof document !== 'und
     const toggleEl = target.closest('[data-he-toggle-mode]');
     if (toggleEl) {
       manager.toggleMode();
+      return;
+    }
+
+    const motionEl = target.closest('[data-he-set-motion]');
+    if (motionEl) {
+      const m = motionEl.getAttribute('data-he-set-motion');
+      if (m) manager.setMotion(m);
+      return;
+    }
+
+    const toggleMotionEl = target.closest('[data-he-toggle-motion]');
+    if (toggleMotionEl) {
+      manager.toggleMotion();
     }
   };
 

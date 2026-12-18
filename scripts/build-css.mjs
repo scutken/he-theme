@@ -15,6 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const uiCssPath = path.join(rootDir, 'src', 'styles', 'ui.css');
+const fontsCssPath = path.join(rootDir, 'src', 'styles', 'fonts.css');
 
 function formatDeclarations(tokens, indent = '  ') {
   return Object.entries(tokens)
@@ -43,9 +44,10 @@ function darkSelfAndDesc(attrSel) {
 function buildTokensCss() {
   const chunks = [
     '/**',
-    ' * @heshe/theme — 三轴正交静态变量表（明暗 × 质感 × 色彩，按 docs/visual-spec.md 自动生成）',
+    ' * @heshe/theme — 三轴正交静态变量表（明暗 × 质感 × 色彩，自动生成）',
     ' * 锚点色（swatch / primary / ink / seal）均为手工 AA 校准实值；',
-    ' * 支持纯 CSS 零 JS 用法，现代内核（Chrome 111+ / uTools 8.0.2 Chromium 132）启用 OKLCH 画布微染与 @property 渐变缓动。',
+    ' * 质感三档：宣笺（paper）/ 瓷釉（porcelain）/ 墨印（seal）；',
+    ' * 支持纯 CSS 零 JS 用法，现代内核（Chrome 111+ / uTools 8.0.2 Chromium 132）启用 OKLCH 微染、半透瓷釉与 @property 渐变缓动。',
     ' */',
     '',
   ];
@@ -56,15 +58,15 @@ function buildTokensCss() {
     ['--he-swatch', '#72B2BE'],
     ['--he-primary', '#2E6F7D'],
     ['--he-ink', '#235966'],
-    ['--he-seal', '#C4473A'],
-    ['--he-bg', '#F2F5F2'],
-    ['--he-aura', 'rgba(114, 178, 190, 0.15)'],
+    ['--he-seal', '#8C6848'],
+    ['--he-bg', '#E6EEEA'],
+    ['--he-aura', 'rgba(114, 178, 190, 0.18)'],
   ]) {
     chunks.push(`@property ${name} {\n  syntax: "<color>";\n  inherits: true;\n  initial-value: ${initial};\n}`);
   }
   chunks.push('');
 
-  // === 轴 1：明暗默认层（默认：天青 + 笺纸） ===
+  // === 轴 1：明暗默认层（默认：天青 + 宣笺） ===
   const defaultLightPalette = resolvePaletteConfig('tianqing', { isDark: false });
   const defaultDarkPalette = resolvePaletteConfig('tianqing', { isDark: true });
 
@@ -79,7 +81,7 @@ function buildTokensCss() {
     ...computePaletteTokens(defaultDarkPalette, true),
   };
 
-  chunks.push('/* === 轴 1：明暗默认层（默认：天青 + 笺纸） === */');
+  chunks.push('/* === 轴 1：明暗默认层（默认：天青 + 宣笺） === */');
   chunks.push(renderRule(':root, [data-he-mode="light"]', rootLight, ['color-scheme: light;']));
   chunks.push('');
   chunks.push('@media (prefers-color-scheme: dark) {');
@@ -98,7 +100,7 @@ function buildTokensCss() {
   chunks.push('');
 
   // === 轴 2：质感 × 明暗 × 色温 ===
-  chunks.push('/* === 轴 2：质感层（paper 笺纸 / porcelain 瓷釉 / seal 墨印） === */');
+  chunks.push('/* === 轴 2：质感层（paper 宣笺 / porcelain 瓷釉 / seal 墨印） === */');
   for (const tex of Object.values(TEXTURE_PRESETS)) {
     const baseLight = computeTextureTokens(tex.id, false, 'neutral');
     const baseDark = computeTextureTokens(tex.id, true, 'neutral');
@@ -133,17 +135,45 @@ function buildTokensCss() {
     chunks.push('');
   }
 
-  // 现代内核渐进增强：使用 OKLCH color-mix 对 paper / porcelain 做画布与表面微染（seal 为 0%）
-  chunks.push('/* === 现代内核 OKLCH 质感微染（uTools 8.0.2 Chromium 132 / Chrome 111+） === */');
+  // 现代内核渐进增强：OKLCH 画布微染 + 瓷釉半透与随色浮影 + 墨印零染锁死
+  chunks.push('/* === 现代内核 OKLCH 质感微染与瓷釉通透层（Chromium 111+ / uTools 8.0.2） === */');
   chunks.push('@supports (color: color-mix(in oklch, red, blue)) {');
   chunks.push(
     renderRule(
-      ':root, [data-he-texture="paper"], [data-he-texture="porcelain"]',
+      ':root, [data-he-texture="paper"]',
       {
         '--he-bg': 'color-mix(in oklch, var(--he-ground-bg), var(--he-swatch) var(--he-bg-mix))',
         '--he-panel-bg': 'color-mix(in oklch, var(--he-panel-base-bg), var(--he-swatch) var(--he-surface-mix))',
         '--he-header-bg': 'color-mix(in oklch, var(--he-header-base-bg), var(--he-swatch) var(--he-surface-mix))',
         '--he-surface-bg': 'color-mix(in oklch, var(--he-surface-base-bg), var(--he-swatch) var(--he-surface-mix))',
+      },
+      [],
+      '  '
+    )
+  );
+  chunks.push(
+    renderRule(
+      '[data-he-texture="porcelain"]',
+      {
+        '--he-bg': 'color-mix(in oklch, var(--he-ground-bg), var(--he-swatch) var(--he-bg-mix))',
+        '--he-panel-bg': 'color-mix(in oklch, color-mix(in oklch, var(--he-panel-base-bg), var(--he-swatch) var(--he-surface-mix)) var(--he-surface-alpha), transparent)',
+        '--he-header-bg': 'color-mix(in oklch, color-mix(in oklch, var(--he-header-base-bg), var(--he-swatch) var(--he-surface-mix)) 82%, transparent)',
+        '--he-surface-bg': 'color-mix(in oklch, color-mix(in oklch, var(--he-surface-base-bg), var(--he-swatch) var(--he-surface-mix)) var(--he-surface-alpha), transparent)',
+        '--he-shadow-sm': '0 4px 14px -2px color-mix(in srgb, var(--he-swatch) 22%, transparent), 0 2px 6px rgba(15, 23, 42, 0.05)',
+        '--he-shadow-md': '0 14px 34px -8px color-mix(in srgb, var(--he-swatch) 28%, transparent), 0 4px 12px rgba(15, 23, 42, 0.06)',
+        '--he-shadow-lg': '0 24px 52px -12px color-mix(in srgb, var(--he-swatch) 34%, transparent), 0 8px 20px rgba(15, 23, 42, 0.08)',
+      },
+      [],
+      '  '
+    )
+  );
+  chunks.push(
+    renderRule(
+      darkSelfAndDesc('[data-he-texture="porcelain"]'),
+      {
+        '--he-shadow-sm': '0 4px 16px -2px rgba(0, 0, 0, 0.44), 0 0 18px -6px color-mix(in srgb, var(--he-swatch) 24%, transparent)',
+        '--he-shadow-md': '0 14px 36px -8px rgba(0, 0, 0, 0.58), 0 0 28px -8px color-mix(in srgb, var(--he-swatch) 28%, transparent)',
+        '--he-shadow-lg': '0 24px 54px -12px rgba(0, 0, 0, 0.7), 0 0 40px -10px color-mix(in srgb, var(--he-swatch) 32%, transparent)',
       },
       [],
       '  '
@@ -234,14 +264,17 @@ fs.mkdirSync(distDir, { recursive: true });
 
 const tokensCss = buildTokensCss();
 const uiCss = fs.readFileSync(uiCssPath, 'utf8');
+const fontsCss = fs.readFileSync(fontsCssPath, 'utf8');
 const combinedCss = `${tokensCss}\n${uiCss}`;
 
 fs.writeFileSync(path.join(distDir, 'tokens.css'), tokensCss, 'utf8');
 fs.writeFileSync(path.join(distDir, 'ui.css'), uiCss, 'utf8');
+fs.writeFileSync(path.join(distDir, 'fonts.css'), fontsCss, 'utf8');
 fs.writeFileSync(path.join(distDir, 'index.css'), combinedCss, 'utf8');
 
 console.log(
   `[he-theme] Built dist/tokens.css (${(Buffer.byteLength(tokensCss) / 1024).toFixed(1)} KB), ` +
     `dist/ui.css (${(Buffer.byteLength(uiCss) / 1024).toFixed(1)} KB), ` +
+    `dist/fonts.css (${(Buffer.byteLength(fontsCss) / 1024).toFixed(1)} KB), ` +
     `dist/index.css (${(Buffer.byteLength(combinedCss) / 1024).toFixed(1)} KB)`
 );

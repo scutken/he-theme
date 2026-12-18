@@ -356,12 +356,17 @@ export function createThemeManager(options = {}) {
   }
 
   function setMotion(nextMotion, { persist = true } = {}) {
-    if (!VALID_MOTIONS.has(nextMotion)) return getState();
-    motion = nextMotion;
+    const normalized = nextMotion === true || nextMotion === 'on' ? 'ambient' : nextMotion === false ? 'off' : nextMotion;
+    if (!VALID_MOTIONS.has(normalized)) return getState();
+    motion = normalized;
     if (persist) {
-      storage.set(keys.motion, nextMotion);
+      storage.set(keys.motion, normalized);
     }
     return refresh(true);
+  }
+
+  function toggleMotion() {
+    return setMotion(motion === 'off' ? 'ambient' : 'off');
   }
 
   function setPalette(nextPaletteId, { persist = true } = {}) {
@@ -441,6 +446,7 @@ export function createThemeManager(options = {}) {
     toggleMode,
     setTexture,
     setMotion,
+    toggleMotion,
     setPalette,
     setPreview,
     clearPreview,

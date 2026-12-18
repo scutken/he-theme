@@ -19,6 +19,10 @@ export interface NeutralTokenSet {
   shadowLg: string;
 }
 
+export const BODY_FONT_STACK: string;
+export const DISPLAY_FONT_STACK: string;
+export const MONO_FONT_STACK: string;
+
 export const NEUTRAL_TOKENS: {
   light: NeutralTokenSet;
   dark: NeutralTokenSet;

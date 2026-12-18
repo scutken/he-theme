@@ -47,6 +47,10 @@
       "types": "./types/picker.d.ts",
       "import": "./src/picker.js"
     },
+    "./atmosphere": {
+      "types": "./types/atmosphere.d.ts",
+      "import": "./src/atmosphere.js"
+    },
     "./vue": {
       "types": "./types/vue.d.ts",
       "import": "./src/vue.js"
@@ -61,6 +65,7 @@
     },
     "./tokens.css": "./dist/tokens.css",
     "./ui.css": "./dist/ui.css",
+    "./fonts.css": "./dist/fonts.css",
     "./index.css": "./dist/index.css"
   },
   "files": [

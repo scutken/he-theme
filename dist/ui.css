@@ -1,12 +1,17 @@
 /**
  * @heshe/theme 可选轻量 UI 基础层（全量带 .he- 命名空间，零侵入原生标签）。
- * 圆角、边框、高光、阴影与印章徽标自动响应 paper / porcelain / seal 三档质感与双轨色彩。
+ * 圆角、边框宽度、毛玻璃釉面、高光、阴影与按压手感自动响应 paper（宣笺）/ porcelain（瓷釉）/ seal（墨印）三档质感。
  */
 
 .he-app {
   background-color: var(--he-bg);
   color: var(--he-text);
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  font-family: var(--he-font-body, "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif);
+}
+
+.he-mono {
+  font-family: var(--he-font-mono, "Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-variant-numeric: tabular-nums;
 }
 
 .he-ribbon {
@@ -23,32 +28,40 @@
   gap: 12px;
   padding: 12px 16px;
   background-color: var(--he-header-bg);
+  backdrop-filter: var(--he-backdrop, none);
+  -webkit-backdrop-filter: var(--he-backdrop, none);
   border-bottom: var(--he-border-width, 1px) solid var(--he-border);
 }
 
 .he-panel {
   background-color: var(--he-panel-bg);
+  backdrop-filter: var(--he-backdrop, none);
+  -webkit-backdrop-filter: var(--he-backdrop, none);
   border: var(--he-border-width, 1px) solid var(--he-border);
-  border-radius: var(--he-radius-md, 9px);
-  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-md);
+  border-radius: var(--he-radius-md, 12px);
+  box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-md);
 }
 
 .he-card {
   background-color: var(--he-surface-bg);
+  backdrop-filter: var(--he-backdrop, none);
+  -webkit-backdrop-filter: var(--he-backdrop, none);
   border: var(--he-border-width, 1px) solid var(--he-border);
-  border-radius: var(--he-radius-md, 9px);
-  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+  border-radius: var(--he-radius-md, 12px);
+  box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-sm);
   padding: 16px 18px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.25s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.25s ease, background-color 0.25s ease;
 }
 
 .he-card-tinted {
   background-color: var(--he-card-tinted-bg, var(--he-accent-board-bg));
+  backdrop-filter: var(--he-backdrop, none);
+  -webkit-backdrop-filter: var(--he-backdrop, none);
   border: var(--he-border-width, 1px) solid var(--he-accent-soft-line);
-  border-radius: var(--he-radius-md, 9px);
-  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-sm);
+  border-radius: var(--he-radius-md, 12px);
+  box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-sm);
   padding: 16px 18px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.25s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, border-radius 0.25s ease, background-color 0.25s ease;
 }
 
 .he-card-interactive {
@@ -57,7 +70,7 @@
 
 .he-card-interactive:hover {
   border-color: var(--he-accent-line);
-  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-md);
+  box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-md);
 }
 
 .he-text-muted {
@@ -85,16 +98,17 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--he-radius-sm, 6px);
+  padding: 6px 13px;
+  border-radius: var(--he-radius-sm, 8px);
   border: var(--he-border-width, 1px) solid var(--he-border-strong);
   background-color: var(--he-surface-bg);
   color: var(--he-text);
   font: inherit;
   font-size: 0.875rem;
   line-height: 1.4;
+  box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-sm);
   cursor: pointer;
-  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.12s ease, border-radius 0.25s ease;
+  transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease, transform 0.12s ease, border-radius 0.25s ease, box-shadow 0.2s ease;
 }
 
 .he-btn:hover {
@@ -104,7 +118,7 @@
 
 .he-btn:active {
   background-color: var(--he-active-bg);
-  transform: scale(0.97);
+  transform: var(--he-press-transform, scale(0.97));
 }
 
 .he-btn:disabled {
@@ -127,6 +141,7 @@
 .he-btn-ghost {
   background-color: transparent;
   border-color: transparent;
+  box-shadow: none;
 }
 
 .he-btn-ghost:hover {
@@ -141,7 +156,7 @@
   width: 34px;
   height: 34px;
   padding: 0;
-  border-radius: var(--he-radius-sm, 6px);
+  border-radius: var(--he-radius-sm, 8px);
   border: var(--he-border-width, 1px) solid transparent;
   background-color: transparent;
   color: var(--he-text);
@@ -158,7 +173,7 @@
 .he-input {
   width: 100%;
   padding: 8px 12px;
-  border-radius: var(--he-radius-sm, 6px);
+  border-radius: var(--he-radius-sm, 8px);
   border: var(--he-border-width, 1px) solid var(--he-border-strong);
   background-color: var(--he-surface-bg);
   color: var(--he-text);
@@ -177,6 +192,7 @@
   box-shadow: 0 0 0 2px var(--he-primary-soft);
 }
 
+/* 主色标签：默认随当前主题主色与墨字色自然协调 */
 .he-badge {
   display: inline-flex;
   align-items: center;
@@ -187,19 +203,35 @@
   line-height: 1.5;
   background-color: var(--he-primary-soft);
   color: var(--he-ink, var(--he-accent-text));
+  border: 1px solid var(--he-accent-soft-line);
 }
 
+/* 中性素签：用于倒计时、版本号等纯信息标注，不抢主体色彩 */
+.he-badge-neutral {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 9px;
+  border-radius: var(--he-radius-badge, 999px);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  background-color: var(--he-hover-bg);
+  color: var(--he-text-secondary);
+  border: 1px solid var(--he-border);
+}
+
+/* 辅色点睛印签：仅用于双色呼应与落款印记 */
 .he-badge-seal {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border-radius: var(--he-radius-badge, 3px);
+  border-radius: var(--he-radius-badge, 2px);
   font-size: 0.75rem;
   line-height: 1.5;
-  background-color: var(--he-seal-soft, rgba(196, 71, 58, 0.12));
+  background-color: var(--he-seal-soft, rgba(75, 125, 106, 0.12));
   color: var(--he-seal-text, var(--he-seal));
-  border: 1px solid var(--he-seal-soft, rgba(196, 71, 58, 0.2));
+  border: 1px solid var(--he-seal-soft, rgba(75, 125, 106, 0.2));
 }
 
 .he-badge-interactive {

@@ -1,7 +1,19 @@
 import type { ToneId } from './textures.js';
 
 export type SeasonName = '春' | '夏' | '秋' | '冬';
-export type ParticleType = 'mist' | 'rain' | 'petal' | 'firefly' | 'leaf' | 'snow';
+export type ParticleType =
+  | 'mist'
+  | 'rain'
+  | 'petal'
+  | 'firefly'
+  | 'leaf'
+  | 'snow'
+  | 'firework'
+  | 'lantern'
+  | 'mugwort'
+  | 'osmanthus'
+  | 'goldmist'
+  | 'crackle';
 
 export interface DualTrackModePalette {
   fill: string;
@@ -19,6 +31,7 @@ export interface StaticPaletteDefinition {
   tone?: ToneId;
   note?: string;
   phenology?: string;
+  particle?: ParticleType | null;
   swatch: string;
   lightSwatch?: string;
   darkSwatch?: string;

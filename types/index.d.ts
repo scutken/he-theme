@@ -119,7 +119,8 @@ export interface ThemeManager {
   setMode(mode: ColorMode, options?: { persist?: boolean }): ThemeState;
   toggleMode(): ThemeState;
   setTexture(texture: TextureId, options?: { persist?: boolean }): ThemeState;
-  setMotion(motion: MotionLevel, options?: { persist?: boolean }): ThemeState;
+  setMotion(motion: MotionLevel | boolean | 'on', options?: { persist?: boolean }): ThemeState;
+  toggleMotion(): ThemeState;
   setPalette(paletteId: string, options?: { persist?: boolean }): ThemeState;
   setPreview(paletteId: string | null): ThemeState;
   clearPreview(): ThemeState;

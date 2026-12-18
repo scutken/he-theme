@@ -2,7 +2,8 @@
  * 框架无关的三轴主题选择器 Web Component（<he-theme-picker>）。
  * 支持：
  * - 明暗切换（show-mode，默认开启）
- * - 质感切换：笺纸 / 瓷釉 / 墨印（show-texture，默认关闭，宿主可按需开启）
+ * - 质感切换：宣笺 / 瓷釉 / 墨印（show-texture，默认关闭，宿主可按需开启）
+ * - 天象动效二态开关（show-motion，默认关闭，宿主可按需开启）
  * - 静态预设 + 四时流转（show-palette，默认开启）
  * - 24 节气按四季分组选定（show-solar-terms，默认开启，折叠收纳保持弹窗精巧）
  */
@@ -19,7 +20,7 @@ const PICKER_STYLES = `
   position: relative;
   display: inline-flex;
   align-items: center;
-  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-family: var(--he-font-body, "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif);
 }
 
 * {
@@ -49,6 +50,7 @@ const PICKER_STYLES = `
 
 .trigger:focus-visible,
 .segment-btn:focus-visible,
+.motion-row:focus-visible,
 .option-item:focus-visible,
 .solar-toggle:focus-visible,
 .solar-btn:focus-visible {
@@ -66,8 +68,10 @@ const PICKER_STYLES = `
   padding: 10px;
   border-radius: var(--he-radius-md, 12px);
   background: var(--he-panel-bg, #ffffff);
-  border: 1px solid var(--he-border, rgba(0, 0, 0, 0.08));
-  box-shadow: var(--he-surface-highlight, none), var(--he-shadow-md, 0 6px 18px rgba(0, 0, 0, 0.14));
+  backdrop-filter: var(--he-backdrop, none);
+  -webkit-backdrop-filter: var(--he-backdrop, none);
+  border: var(--he-border-width, 1px) solid var(--he-border, rgba(0, 0, 0, 0.08));
+  box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-md, 0 6px 18px rgba(0, 0, 0, 0.14));
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -126,6 +130,57 @@ const PICKER_STYLES = `
   color: var(--he-ink, var(--he-accent-text, var(--he-primary, #2E6F7D)));
   font-weight: 600;
   box-shadow: var(--he-shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.12));
+}
+
+.motion-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 5px 8px;
+  border: none;
+  border-radius: var(--he-radius-sm, 7px);
+  background: transparent;
+  color: var(--he-text, #1f2937);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.motion-row:hover {
+  background: var(--he-hover-bg, rgba(0, 0, 0, 0.04));
+}
+
+.motion-pill {
+  position: relative;
+  width: 32px;
+  height: 18px;
+  border-radius: 999px;
+  background: var(--he-border-strong, rgba(0, 0, 0, 0.2));
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.motion-pill::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--he-panel-bg, #ffffff);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+  transition: transform 0.2s ease;
+}
+
+.motion-row[aria-checked="true"] .motion-pill {
+  background: var(--he-primary, #2E6F7D);
+}
+
+.motion-row[aria-checked="true"] .motion-pill::after {
+  transform: translateX(14px);
 }
 
 .sep {
@@ -288,7 +343,7 @@ function parseBoolAttr(el, name, defaultValue) {
 
 export class HeThemePickerElement extends BaseElement {
   static get observedAttributes() {
-    return ['align', 'show-mode', 'show-mode-switch', 'show-texture', 'show-palette', 'show-solar-terms'];
+    return ['align', 'show-mode', 'show-mode-switch', 'show-texture', 'show-motion', 'show-palette', 'show-solar-terms'];
   }
 
   constructor() {
@@ -317,6 +372,10 @@ export class HeThemePickerElement extends BaseElement {
             <button type="button" class="segment-btn" data-mode="auto" title="跟随系统" aria-label="跟随系统">${ICON_MONITOR}</button>
           </div>
           <div class="segment-group texture-switch" part="texture-switch" hidden></div>
+          <button type="button" class="motion-row" part="motion-switch" role="switch" aria-checked="true" hidden>
+            <span>天象动效</span>
+            <span class="motion-pill" aria-hidden="true"></span>
+          </button>
           <div class="sep sep-top"></div>
           <div class="option-list" part="options"></div>
           <div class="sep sep-solar"></div>
@@ -337,6 +396,7 @@ export class HeThemePickerElement extends BaseElement {
       this._popoverEl = this._root.querySelector('.popover');
       this._modeSwitchEl = this._root.querySelector('.mode-switch');
       this._textureSwitchEl = this._root.querySelector('.texture-switch');
+      this._motionSwitchEl = this._root.querySelector('.motion-row');
       this._sepTopEl = this._root.querySelector('.sep-top');
       this._listEl = this._root.querySelector('.option-list');
       this._sepSolarEl = this._root.querySelector('.sep-solar');
@@ -372,6 +432,17 @@ export class HeThemePickerElement extends BaseElement {
         this.manager.setTexture(texture);
         this.dispatchEvent(
           new CustomEvent('he-texture-change', { detail: { texture }, bubbles: true, composed: true })
+        );
+      });
+
+      this._motionSwitchEl.addEventListener('click', () => {
+        const next = this.manager.toggleMotion();
+        this.dispatchEvent(
+          new CustomEvent('he-motion-change', {
+            detail: { motion: next.motion, enabled: next.motion !== 'off' },
+            bubbles: true,
+            composed: true,
+          })
         );
       });
 
@@ -477,12 +548,14 @@ export class HeThemePickerElement extends BaseElement {
       parseBoolAttr(this, 'show-mode', true) && parseBoolAttr(this, 'show-mode-switch', true);
     const showTexture =
       parseBoolAttr(this, 'show-texture', false) && (state?.textures?.length || 0) > 1;
+    const showMotion = parseBoolAttr(this, 'show-motion', false);
     const showPalette = parseBoolAttr(this, 'show-palette', true);
     const showSolarTerms = showPalette && parseBoolAttr(this, 'show-solar-terms', true);
 
     this._modeSwitchEl.hidden = !showMode;
     this._textureSwitchEl.hidden = !showTexture;
-    this._sepTopEl.hidden = !(showMode || showTexture) || !showPalette;
+    this._motionSwitchEl.hidden = !showMotion;
+    this._sepTopEl.hidden = !(showMode || showTexture || showMotion) || !showPalette;
     this._listEl.hidden = !showPalette;
     this._sepSolarEl.hidden = !showSolarTerms;
     this._solarSectionEl.hidden = !showSolarTerms;
@@ -558,6 +631,10 @@ export class HeThemePickerElement extends BaseElement {
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-pressed', String(active));
     }
+
+    // 2.5 天象动效二态开关
+    const motionOn = state.motion !== 'off';
+    this._motionSwitchEl.setAttribute('aria-checked', String(motionOn));
 
     // 3. 主色彩列表（四时流转 + 静态传统色）
     const palSig = state.palettes
@@ -660,6 +737,7 @@ export function mountThemePicker(container, options = {}) {
     align = 'right',
     showMode = true,
     showTexture = false,
+    showMotion = false,
     showPalette = true,
     showSolarTerms = true,
     tagName = 'he-theme-picker',
@@ -669,6 +747,7 @@ export function mountThemePicker(container, options = {}) {
   el.setAttribute('align', align);
   el.setAttribute('show-mode', String(showMode));
   el.setAttribute('show-texture', String(showTexture));
+  el.setAttribute('show-motion', String(showMotion));
   el.setAttribute('show-palette', String(showPalette));
   el.setAttribute('show-solar-terms', String(showSolarTerms));
   el.manager = manager;

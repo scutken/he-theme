@@ -14,6 +14,7 @@ import {
 } from '../src/index.js';
 import { createThemeStore } from '../src/svelte.js';
 import { heThemePreset, createTailwindPreset } from '../src/tailwind.js';
+import { CURATED_ATMOSPHERE_MAP, resolveAtmosphereScene } from '../src/atmosphere.js';
 
 function createMockElement() {
   const attrs = new Map();
@@ -74,22 +75,32 @@ test('3-axis manager handles mode, texture, dual-track palette, legacy aliases, 
   assert.equal(initial.activePalette.name, '立春·迎春黄');
   assert.equal(initial.activePalette.fill, '#966C0F');
   assert.equal(initial.activePalette.ink, '#7E5908');
-  assert.equal(initial.activePalette.seal, '#4C8565');
+  assert.equal(initial.activePalette.seal, '#3E7A5B');
   assert.equal(initial.texture, 'paper');
+  assert.equal(initial.textureConfig.name, '宣笺');
   assert.equal(initial.tone, 'warm');
   assert.equal(target.attrs.get('data-he-palette'), 'solar-lichun');
   assert.equal(target.styles.get('--primary-color'), '#966C0F');
   assert.equal(target.styles.get('--he-ink'), '#7E5908');
   assert.match(target.styles.get('--he-seal'), /^#[0-9a-f]{6}$/i);
   assert.match(target.styles.get('--he-seal-text'), /^#[0-9a-f]{6}$/i);
+  assert.match(target.styles.get('--he-font-body'), /LXGW WenKai/);
+  assert.match(target.styles.get('--he-font-mono'), /Maple Mono NF CN/);
 
-  // 切换到墨印质感：背景锁死纯净灰阶 #F4F4F2、顶部 2px 丝带、色温锁 neutral
+  // 切换到瓷釉质感：半透釉面 + 毛玻璃模糊 + 大圆角
+  const porcelainState = manager.setTexture('porcelain');
+  assert.equal(porcelainState.texture, 'porcelain');
+  assert.match(target.styles.get('--he-backdrop'), /blur\(14px\)/);
+  assert.equal(target.styles.get('--he-radius-lg'), '24px');
+
+  // 切换到墨印质感：背景锁死纯净灰阶 #F4F4F2、顶部 3px 丝带、锐角 2px、色温锁 neutral
   const sealState = manager.setTexture('seal');
   assert.equal(sealState.texture, 'seal');
   assert.equal(sealState.tone, 'neutral');
   assert.equal(target.styles.get('--he-bg'), '#F4F4F2');
-  assert.equal(target.styles.get('--he-ribbon-height'), '2px');
-  assert.equal(target.styles.get('--he-radius-badge'), '3px');
+  assert.equal(target.styles.get('--he-ribbon-height'), '3px');
+  assert.equal(target.styles.get('--he-radius-badge'), '2px');
+  assert.equal(target.styles.get('--he-backdrop'), 'none');
 
   // 旧 ID 映射兼容：red -> zhusha, default -> tianqing, gold -> liujin, cyan -> dailan
   manager.setPalette('red');
@@ -120,10 +131,19 @@ test('3-axis manager handles mode, texture, dual-track palette, legacy aliases, 
   manager.clearPreview();
   assert.equal(manager.getState().activePalette.id, 'ink');
 
+  // 二态天象动效开关：toggleMotion 在 off 与 ambient 之间切换并写入 data-he-motion
+  assert.equal(manager.getState().motion, 'subtle');
+  const offState = manager.toggleMotion();
+  assert.equal(offState.motion, 'off');
+  assert.equal(target.attrs.get('data-he-motion'), 'off');
+  const onState = manager.toggleMotion();
+  assert.equal(onState.motion, 'ambient');
+  assert.equal(target.attrs.get('data-he-motion'), 'ambient');
+
   manager.destroy();
 });
 
-test('all 38 palettes pass WCAG AA (>= 4.5:1) for fill, ink, seal-text, and seal chop in light & dark', () => {
+test('all 38 palettes × 3 textures pass WCAG AA (>= 4.5:1) in light & dark', () => {
   const allIds = [
     ...STATIC_PALETTES.map((p) => p.id),
     ...SOLAR_PALETTES.map((p) => p.id),
@@ -137,20 +157,24 @@ test('all 38 palettes pass WCAG AA (>= 4.5:1) for fill, ink, seal-text, and seal
   const failures = [];
   for (const id of allIds) {
     for (const isDark of [false, true]) {
-      const pal = resolvePaletteConfig(id, { isDark });
-      const tokens = computeTokens(pal, { isDark, texture: 'paper' });
-      const fillContrast = contrastRatio(tokens['--he-primary'], tokens['--he-on-primary']);
-      const inkContrast = contrastRatio(tokens['--he-ink'], tokens['--he-surface-bg']);
-      const sealOnPanel = contrastRatio(tokens['--he-seal-text'], tokens['--he-panel-bg']);
-      const sealSoftBg = compositeOver(tokens['--he-seal-soft'], tokens['--he-panel-bg']);
-      const sealOnSoft = contrastRatio(tokens['--he-seal-text'], sealSoftBg);
-      const chopContrast = contrastRatio(tokens['--he-seal'], tokens['--he-on-seal']);
-      const label = `${id} (${isDark ? 'dark' : 'light'})`;
-      if (fillContrast < 4.5) failures.push(`${label} fill ${fillContrast.toFixed(2)}`);
-      if (inkContrast < 4.5) failures.push(`${label} ink ${inkContrast.toFixed(2)}`);
-      if (sealOnPanel < 4.5) failures.push(`${label} seal-text/panel ${sealOnPanel.toFixed(2)}`);
-      if (sealOnSoft < 4.5) failures.push(`${label} seal-text/soft ${sealOnSoft.toFixed(2)}`);
-      if (chopContrast < 4.5) failures.push(`${label} seal/on-seal ${chopContrast.toFixed(2)}`);
+      for (const texture of ['paper', 'porcelain', 'seal']) {
+        const pal = resolvePaletteConfig(id, { isDark });
+        const tokens = computeTokens(pal, { isDark, texture });
+        const effectivePanel = compositeOver(tokens['--he-panel-bg'], tokens['--he-bg']);
+        const effectiveSurface = compositeOver(tokens['--he-surface-bg'], tokens['--he-bg']);
+        const fillContrast = contrastRatio(tokens['--he-primary'], tokens['--he-on-primary']);
+        const inkContrast = contrastRatio(tokens['--he-ink'], effectiveSurface);
+        const sealOnPanel = contrastRatio(tokens['--he-seal-text'], effectivePanel);
+        const sealSoftBg = compositeOver(tokens['--he-seal-soft'], effectivePanel);
+        const sealOnSoft = contrastRatio(tokens['--he-seal-text'], sealSoftBg);
+        const chopContrast = contrastRatio(tokens['--he-seal'], tokens['--he-on-seal']);
+        const label = `${id} (${isDark ? 'dark' : 'light'}/${texture})`;
+        if (fillContrast < 4.5) failures.push(`${label} fill ${fillContrast.toFixed(2)}`);
+        if (inkContrast < 4.5) failures.push(`${label} ink ${inkContrast.toFixed(2)}`);
+        if (sealOnPanel < 4.5) failures.push(`${label} seal-text/panel ${sealOnPanel.toFixed(2)}`);
+        if (sealOnSoft < 4.5) failures.push(`${label} seal-text/soft ${sealOnSoft.toFixed(2)}`);
+        if (chopContrast < 4.5) failures.push(`${label} seal/on-seal ${chopContrast.toFixed(2)}`);
+      }
     }
   }
 
@@ -225,4 +249,17 @@ test('tailwind preset maps dual-track colors, seal, radii, and shadows', () => {
   assert.equal(heThemePreset.theme.extend.borderRadius['he-badge'], 'var(--he-radius-badge)');
   const custom = createTailwindPreset({ prefix: 'brand', varPrefix: 'app-' });
   assert.equal(custom.theme.extend.colors.brand.panel, 'var(--app-panel-bg)');
+});
+
+test('atmosphere engine activates only on curated 5 solar terms, 4 festivals, and 2 easter palettes', () => {
+  assert.equal(Object.keys(CURATED_ATMOSPHERE_MAP).length, 11);
+  assert.equal(resolveAtmosphereScene('solar-qingming'), 'qingming');
+  assert.equal(resolveAtmosphereScene('solar-daxue'), 'daxue');
+  assert.equal(resolveAtmosphereScene('fest-midautumn'), 'midautumn');
+  assert.equal(resolveAtmosphereScene('easter-ruyao'), 'ruyao');
+  // 其余节气与静态传统色保持静谧留白
+  assert.equal(resolveAtmosphereScene('solar-lichun'), null);
+  assert.equal(resolveAtmosphereScene('solar-xiaoman'), null);
+  assert.equal(resolveAtmosphereScene('tianqing'), null);
+  assert.equal(resolveAtmosphereScene('ink'), null);
 });

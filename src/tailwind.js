@@ -59,6 +59,11 @@ export function createTailwindPreset(options = {}) {
           [`${prefix}-md`]: v('shadow-md'),
           [`${prefix}-lg`]: v('shadow-lg'),
         },
+        fontFamily: {
+          [`${prefix}-body`]: v('font-body'),
+          [`${prefix}-display`]: v('font-display'),
+          [`${prefix}-mono`]: v('font-mono'),
+        },
       },
     },
   };

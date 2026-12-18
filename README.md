@@ -5,19 +5,21 @@
 ## 三轴设计
 
 1. **明暗 `mode`**：`'light' | 'dark' | 'auto'`（跟随系统深浅色），自动同步 `data-he-mode`、`.dark` 类与 `color-scheme`。
-2. **质感 `texture`**：`'paper'`（笺纸）/ `'porcelain'`（瓷釉）/ `'seal'`（墨印），无 `auto`，由宿主应用设默认值并按需开放切换；`paper` / `porcelain` 随色彩 `tone`（暖/冷/中性）微调底色色温，`seal` 锁死纯净灰阶。
+2. **质感 `texture`**：`'paper'`（宣笺：哑光宣纸与纸托笺层次）/ `'porcelain'`（瓷釉：半透毛玻璃、顶边亮釉与随色柔影）/ `'seal'`（墨印：零染色纯灰、2px 实墨边框与落印硬影）。`paper` / `porcelain` 随色彩 `tone`（暖/冷/中性）微调底色色温，`seal` 锁死纯净灰阶。
 3. **色彩 `palette`**：`'auto'`（跟随当天 24 节气）、静态中国风预设、以及**直接锁定 24 节气中的任意一色**（支持 `'solar-qingming'`、`'qingming'` 或中文 `'清明'`）。
 
 ## 分层入口
 
 | 入口 | 说明 | 是否需要 JS |
 |---|---|---|
-| `@heshe/theme/tokens.css` | 三轴预编译静态 CSS 变量表（零 `color-mix()`） | 否 |
-| `@heshe/theme/ui.css` | 可选轻量 `.he-*` 基础控件层，圆角/阴影/高光随质感自动切换 | 否 |
+| `@heshe/theme/tokens.css` | 三轴预编译静态 CSS 变量表（含字体栈与渐进 OKLCH 增强） | 否 |
+| `@heshe/theme/ui.css` | 可选轻量 `.he-*` 基础控件层，圆角/毛玻璃/边框/硬影随质感自动切换 | 否 |
+| `@heshe/theme/fonts.css` | 可选在线切片字体层（中文网字计划：霞鹜文楷 + Maple Mono NF CN，零 Google Fonts） | 否 |
 | `@heshe/theme/index.css` | `tokens.css` + `ui.css` 合并版 | 否 |
 | `@heshe/theme` | 核心引擎：`createThemeManager`、OKLab 插值与色彩工具、零依赖 24 节气算法、存储适配 | 是 |
 | `@heshe/theme/auto` | 零配置初始化 + `data-he-set-mode` / `data-he-set-texture` / `data-he-set-palette` 声明式属性 | 是 |
 | `@heshe/theme/picker` | 原生 Web Component `<he-theme-picker>`（含明暗、可选质感与 24 节气四季选色抽屉） | 是 |
+| `@heshe/theme/atmosphere` | 可选中国风天象氛围引擎（精选 5 节气 + 4 节令 + 2 秘色，零依赖 Canvas 2D） | 是 |
 | `@heshe/theme/vue` | Vue 3 `useTheme()` + `createThemePlugin()` | 是 |
 | `@heshe/theme/svelte` | Svelte 4/5 标准 Store `createThemeStore()` | 是 |
 | `@heshe/theme/tailwind` | Tailwind Preset `heThemePreset`（颜色 + 质感圆角 + 阴影） | 构建期 |
