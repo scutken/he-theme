@@ -1,6 +1,8 @@
 # he-theme 视觉设计定稿规范
 
-> 本文档为「中国风 + 二十四节气」通用主题系统 `he-theme` 的视觉升级定稿，面向合社系列（`he-calendar`、`he-otp` 等）及其他 Web / uTools 应用。文档只定义视觉模型、色板数据、质感配方、动效与彩蛋规范，具体框架实现与迁移由主会话按此对接。
+> 本文档为「中国风 + 二十四节气」通用主题系统 `he-theme` 的视觉升级定稿，面向合社系列（`he-calendar`、`he-otp` 等）及其他 Web / uTools 应用。
+>
+> **实现同步说明**：落地迭代中已将三档质感定名为 **宣笺（`paper`）/ 瓷釉（`porcelain`）/ 墨印（`seal`）**，对 `seal` 点睛印色做了冷暖分流（避免暗色偏红、消除全红橙同质化），新增中文网字计划切片字体层（`src/styles/fonts.css`：霞鹜文楷 + Maple Mono NF CN），并将天象氛围收敛为精选 11 场景二态开关（`src/atmosphere.js`）。具体数值以源码 `src/presets.js`、`src/textures.js` 与 `src/tokens.js` 为准。
 
 ---
 

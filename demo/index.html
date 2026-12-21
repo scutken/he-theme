@@ -3,6 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="合社色谱 @heshe/theme：中国传统色与二十四节气主题系统，明暗 × 宣笺/瓷釉/墨印三境质感 × 四时物候色卷，零依赖兼容原生、Vue 3、Svelte 与 uTools。"
+    />
     <title>合社色谱 · 四时二十四节气主题系统</title>
     <link
       rel="icon"
@@ -84,8 +88,12 @@
         background-attachment: fixed;
       }
 
-      /* 统一高对比 2px 键盘焦点环（R1） */
-      :where(a, button, [tabindex="0"]):focus-visible {
+      /* 仅键盘导航时显示 2px 焦点环，鼠标点击绝不出现多余黑框（R1） */
+      :where(a, button, [tabindex="0"], svg, g):focus {
+        outline: none;
+      }
+
+      body.he-kb-focus :where(a, button, [tabindex="0"]):focus-visible {
         outline: 2px solid var(--he-ink);
         outline-offset: 2px;
       }
@@ -142,10 +150,264 @@
 
       .scroll-wrap {
         position: relative;
-        z-index: 1;
-        max-width: 1120px;
+        z-index: 2;
+        max-width: 1320px;
         margin: 0 auto;
         padding: 0 32px;
+      }
+
+      /* === 固定全景山水视差舞台（思源式 fixed 场景 + 随滚轮景深视差） === */
+      .fixed-stage {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        overflow: hidden;
+      }
+
+      .stage-wash {
+        position: absolute;
+        inset: -12%;
+        background:
+          radial-gradient(640px 420px at 82% 18%, var(--he-aura), transparent 72%),
+          radial-gradient(560px 380px at 14% 26%, var(--he-primary-soft), transparent 76%),
+          radial-gradient(500px 340px at 54% 88%, var(--he-seal-soft), transparent 78%);
+        transform: translate3d(0, calc(var(--scroll-p, 0) * -42px), 0);
+        transition: opacity 0.35s ease;
+        will-change: transform;
+      }
+
+      :root[data-he-texture="seal"] .stage-wash {
+        opacity: 0.22;
+      }
+
+      .mountains-bg {
+        position: absolute;
+        left: -4%;
+        right: -4%;
+        bottom: -6px;
+        width: 108%;
+        height: 300px;
+        pointer-events: none;
+      }
+
+      .mtn-layer {
+        will-change: transform;
+      }
+
+      .mtn-far {
+        transform: translate3d(calc(var(--scroll-p, 0) * 24px), calc(var(--scroll-p, 0) * -18px), 0);
+      }
+
+      .mtn-mid {
+        transform: translate3d(calc(var(--scroll-p, 0) * -32px), calc(var(--scroll-p, 0) * -38px), 0);
+      }
+
+      .mtn-near {
+        transform: translate3d(calc(var(--scroll-p, 0) * 20px), calc(var(--scroll-p, 0) * -62px), 0);
+      }
+
+      :root[data-he-texture="seal"] .mountains-bg {
+        opacity: 0.45;
+      }
+
+      /* 右缘竖排四幕进度标（序 · 境 · 色 · 引） */
+      .act-rail {
+        position: fixed;
+        right: 22px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 35;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        padding: 12px 7px;
+        border-radius: 999px;
+        background: var(--he-panel-bg);
+        backdrop-filter: var(--he-backdrop, none);
+        -webkit-backdrop-filter: var(--he-backdrop, none);
+        border: 1px solid var(--he-border);
+        box-shadow: var(--he-shadow-sm);
+      }
+
+      .act-dot {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+        border: none;
+        background: transparent;
+        color: var(--he-text-secondary);
+        font: inherit;
+        font-size: 11px;
+        padding: 3px 4px;
+        cursor: pointer;
+        opacity: 0.62;
+        transition: color 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
+      }
+
+      .act-dot::before {
+        content: "";
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--he-border-strong);
+        transition: background-color 0.2s ease, transform 0.2s ease;
+      }
+
+      .act-dot:hover,
+      .act-dot.active {
+        color: var(--he-ink);
+        opacity: 1;
+      }
+
+      .act-dot.active::before {
+        background: var(--he-ink);
+        transform: scale(1.45);
+      }
+
+      /* 移动端 52px 吸顶实时试色条（<1040px 滚出首屏后自动滑出） */
+      .mobile-swatch-bar {
+        display: none;
+        position: fixed;
+        top: 60px;
+        left: 0;
+        right: 0;
+        z-index: 38;
+        background: var(--he-header-bg);
+        backdrop-filter: var(--he-backdrop, none);
+        -webkit-backdrop-filter: var(--he-backdrop, none);
+        border-bottom: var(--he-border-width, 1px) solid var(--he-border);
+        box-shadow: var(--he-shadow-sm);
+        transform: translateY(-120%);
+        opacity: 0;
+        pointer-events: none;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease;
+      }
+
+      .mobile-swatch-bar.visible {
+        transform: translateY(0);
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .mobile-bar-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 16px;
+        min-height: 50px;
+      }
+
+      .mobile-bar-left {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        min-width: 0;
+        border: none;
+        background: transparent;
+        padding: 0;
+        color: var(--he-text);
+        font: inherit;
+        cursor: pointer;
+        text-align: left;
+      }
+
+      .mobile-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        flex-shrink: 0;
+      }
+
+      .mobile-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        border: 1px solid var(--he-border-strong);
+      }
+
+      .mobile-bar-name {
+        font-size: 13px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .mobile-bar-right {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        flex-shrink: 0;
+      }
+
+      /* 滚动入场柔和浮现 */
+      .reveal-block {
+        opacity: 0;
+        transform: translate3d(0, 26px, 0);
+        transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .reveal-block.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .craft-specimen.reveal-card {
+        opacity: 0;
+        transform: translate3d(0, 32px, 0);
+        transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease;
+      }
+
+      .craft-specimen.reveal-card.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .craft-specimen.reveal-card:nth-child(2) {
+        transition-delay: 0.08s;
+      }
+
+      .craft-specimen.reveal-card:nth-child(3) {
+        transition-delay: 0.16s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stage-wash,
+        .mtn-far,
+        .mtn-mid,
+        .mtn-near,
+        .hero-left-stage,
+        .hero-right-stage {
+          transform: none !important;
+          opacity: 1 !important;
+        }
+        .reveal-block,
+        .craft-specimen.reveal-card {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+        .textures-stage,
+        .palettes-stage {
+          min-height: auto;
+          padding: 64px 0;
+        }
+        .textures-pin,
+        .palettes-pin {
+          position: static;
+          min-height: auto;
+          padding: 0;
+        }
+        #texture-tour-rail {
+          display: none;
+        }
+        #palette-tour-track {
+          display: none;
+        }
       }
 
       /* 书眉导航：轻盈克制，随质感切换毛玻璃与实墨线 */
@@ -352,41 +614,36 @@
         background: var(--he-border-strong);
       }
 
-      /* === 卷首：四时山水色卷 === */
+      /* === 第一幕 · 序：全屏四时山水色卷（滚动离场时带景深分离与柔淡转场） === */
       .hero-scroll {
         position: relative;
-        padding: 56px 0 64px;
-        overflow: hidden;
+        min-height: calc(100vh - 60px);
+        display: flex;
+        align-items: center;
+        padding: 44px 0 56px;
         border-bottom: 1px solid var(--he-border);
-      }
-
-      .hero-wash {
-        position: absolute;
-        inset: 0;
-        pointer-events: none;
-        background:
-          radial-gradient(680px 380px at 84% 12%, var(--he-aura), transparent 72%),
-          radial-gradient(520px 320px at 12% 18%, var(--he-primary-soft), transparent 76%);
-      }
-
-      .mountains-bg {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -2px;
-        width: 100%;
-        height: 220px;
-        pointer-events: none;
-        z-index: 0;
       }
 
       .hero-layout {
         position: relative;
         z-index: 2;
+        width: 100%;
         display: grid;
-        grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+        grid-template-columns: minmax(0, 1.12fr) minmax(340px, 0.88fr);
         gap: 48px;
         align-items: center;
+      }
+
+      .hero-left-stage {
+        transform: translate3d(0, calc(var(--hero-out, 0) * -28px), 0);
+        opacity: calc(1 - var(--hero-out, 0) * 0.42);
+        will-change: transform, opacity;
+      }
+
+      .hero-right-stage {
+        transform: translate3d(0, calc(var(--hero-out, 0) * -52px), 0) scale(calc(1 - var(--hero-out, 0) * 0.06));
+        opacity: calc(1 - var(--hero-out, 0) * 0.35);
+        will-change: transform, opacity;
       }
 
       .folio-left {
@@ -399,13 +656,17 @@
         display: flex;
         align-items: flex-start;
         gap: 28px;
+        min-height: 266px;
       }
 
       .vertical-title-col {
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: flex-start;
         gap: 14px;
+        width: 108px;
+        min-height: 260px;
         padding-right: 24px;
         border-right: 1px solid var(--he-accent-line);
         flex-shrink: 0;
@@ -420,17 +681,25 @@
         font-weight: 500;
         color: var(--he-ink);
         margin: 0;
+        min-height: 168px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
       }
 
       .vertical-term.is-compact {
         font-size: clamp(34px, 3.6vw, 44px);
-        letter-spacing: 0.1em;
+        letter-spacing: 0.08em;
       }
 
-      /* 竖式印章（使用经 AA 校准的 --he-seal-text，确保 12px ≥ 4.5:1） */
+      /* 竖式印章（锁定统一印面高度，3 字 / 4 字物候切换绝不抖动；使用经 AA 校准的 --he-seal-text） */
       .vertical-seal {
         writing-mode: vertical-rl;
         text-orientation: upright;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 76px;
         padding: 6px 5px;
         border: 1.5px solid var(--he-seal-text);
         border-radius: 3px;
@@ -455,6 +724,9 @@
         font-size: 12px;
         letter-spacing: 0.22em;
         color: var(--he-text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .folio-color-title {
@@ -463,6 +735,9 @@
         font-weight: 500;
         letter-spacing: 0.12em;
         color: var(--he-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .folio-desc {
@@ -471,6 +746,7 @@
         color: var(--he-text-secondary);
         max-width: 440px;
         line-height: 1.85;
+        min-height: calc(1.85em * 2);
       }
 
       /* 传统四色色签（字号 ≥ 12px，R3） */
@@ -551,7 +827,7 @@
         flex-wrap: wrap;
       }
 
-      /* 右侧：素笺日心 · 地球绕日公转二十四节气星盘（2.5× 超采样画布 + 矢量 SVG 字标，DPR 1 亦无锯齿） */
+      /* 右侧：素笺日心 · 可交互 3D 浑天仪星盘（正圆俯视 ↔ 拖拽真三维日球，严格前后分层） */
       .astrolabe-wrap {
         display: flex;
         flex-direction: column;
@@ -560,33 +836,39 @@
 
       .astrolabe-stage {
         position: relative;
-        width: min(440px, 100%);
+        width: min(448px, 100%);
         aspect-ratio: 1;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
       }
 
-      .astrolabe-canvas,
-      .astrolabe-overlay {
+      .astrolabe-stage.is-dragging {
+        cursor: grabbing;
+      }
+
+      .astrolabe-layer {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
         display: block;
-      }
-
-      .astrolabe-canvas {
         pointer-events: none;
-        border-radius: 50%;
       }
 
-      .astrolabe-overlay {
-        overflow: visible;
-      }
+      .astrolabe-layer-back { z-index: 1; }
+      .astrolabe-svg-back { z-index: 2; overflow: visible; }
+      .astrolabe-layer-sun { z-index: 3; }
+      .astrolabe-layer-front { z-index: 5; }
+      .astrolabe-svg-front { z-index: 6; overflow: visible; }
 
       .dial-node {
         cursor: pointer;
+        pointer-events: auto;
+        outline: none;
       }
 
-      .dial-node:focus-visible {
+      body.he-kb-focus .dial-node:focus-visible {
         outline: 2px solid var(--he-ink);
         outline-offset: 2px;
       }
@@ -597,45 +879,119 @@
 
       .dial-node:hover .node-label {
         fill: var(--he-ink);
-        opacity: 1;
+        opacity: 1 !important;
       }
 
-      .astrolabe-core-text {
+      .astrolabe-core-btn {
         position: absolute;
-        inset: 37%;
+        inset: 37.8%;
+        z-index: 4;
+        border: none;
+        border-radius: 50%;
+        background: transparent;
+        padding: 0;
+        font: inherit;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
-        pointer-events: none;
+        cursor: pointer;
+        transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .astrolabe-core-btn:hover {
+        transform: scale(1.045);
+      }
+
+      .astrolabe-core-btn:active {
+        transform: scale(0.96);
+      }
+
+      .core-text-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.16s linear;
       }
 
       .core-term {
-        font-size: 32px;
-        line-height: 1.1;
-        letter-spacing: 0.12em;
+        font-size: 24px;
+        line-height: 1.12;
+        letter-spacing: 0.14em;
         color: var(--he-ink);
         font-weight: 500;
       }
 
       .core-term.is-compact {
-        font-size: 20px;
+        font-size: 18px;
         letter-spacing: 0.06em;
       }
 
       .core-sub {
         margin-top: 5px;
-        font-size: 12px;
+        font-size: 11.5px;
         letter-spacing: 0.12em;
         color: var(--he-text-secondary);
         white-space: nowrap;
+      }
+
+      .core-action-hint {
+        position: absolute;
+        bottom: 10px;
+        left: 50%;
+        transform: translate(-50%, 3px);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        color: var(--he-ink);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease, transform 0.22s ease;
+        white-space: nowrap;
+      }
+
+      .core-action-hint.is-flashing {
+        opacity: 0.86;
+        transform: translate(-50%, 0);
+      }
+
+      .dial-reset-btn {
+        position: absolute;
+        right: 6px;
+        bottom: 6px;
+        z-index: 8;
+        padding: 4px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--he-border-strong);
+        background: var(--he-panel-bg);
+        color: var(--he-ink);
+        font: inherit;
+        font-size: 12px;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        box-shadow: var(--he-shadow-sm);
+        opacity: 0;
+        transform: translateY(4px);
+        pointer-events: none;
+        transition: opacity 0.22s ease, transform 0.22s ease, border-color 0.2s ease;
+      }
+
+      .dial-reset-btn.visible {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+      }
+
+      .dial-reset-btn:hover {
+        border-color: var(--he-ink);
       }
 
       /* === 卷目通用版式 === */
       .chapter {
         padding: 64px 0;
         border-bottom: 1px solid var(--he-border);
+        scroll-margin-top: 64px;
       }
 
       .chapter-head {
@@ -678,12 +1034,150 @@
         letter-spacing: 0.04em;
       }
 
-      /* === 卷一：三境材质器物标本（宣笺 / 瓷釉 / 墨印 一眼可辨） === */
+      /* === 卷一：三境材质器物标本（桌面端方案 A：画卷横向滑轨 + rAF 滚轮阻尼 + 末段三卡收拢选境） === */
+      .textures-stage {
+        min-height: 300vh;
+        padding: 0;
+        border-bottom: 1px solid var(--he-border);
+        scroll-margin-top: 60px;
+      }
+
+      .textures-pin {
+        position: sticky;
+        top: 60px;
+        min-height: calc(100vh - 60px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 36px 0 40px;
+      }
+
       .craft-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 24px;
         align-items: stretch;
+      }
+
+      .craft-grid.is-rail-mode {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+        height: 362px;
+        perspective: 1200px;
+      }
+
+      .craft-grid.is-rail-mode .craft-specimen {
+        position: absolute;
+        width: min(404px, calc((100% - 44px) / 3));
+        min-height: 318px;
+        will-change: transform, opacity;
+        transition: border-color 0.28s ease, box-shadow 0.34s ease, background-color 0.42s ease;
+      }
+
+      .craft-grid.is-rail-mode .craft-specimen:hover {
+        border-color: var(--he-ink);
+      }
+
+      .craft-grid.is-rail-mode .craft-specimen.is-focus,
+      .craft-grid.is-rail-mode .craft-specimen.is-current {
+        border-color: var(--he-ink);
+        box-shadow: 0 0 0 2px var(--he-ink), var(--he-shadow-md);
+      }
+
+      body:not(.is-touring) {
+        transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.32s ease;
+      }
+
+      /* 卷一底部滚轮三境巡览进度轨 */
+      .texture-tour-rail {
+        margin-top: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .texture-tour-steps {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .tour-step-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 5px 13px;
+        border-radius: var(--he-radius-badge, 999px);
+        border: 1px solid var(--he-border);
+        background: var(--he-surface-bg);
+        color: var(--he-text-secondary);
+        font: inherit;
+        font-size: 12.5px;
+        letter-spacing: 0.1em;
+        cursor: pointer;
+        transition: color 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, transform 0.22s ease;
+      }
+
+      .tour-step-pill:hover {
+        color: var(--he-text);
+        border-color: var(--he-border-strong);
+      }
+
+      .tour-step-pill .step-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--he-border-strong);
+        transition: background-color 0.22s ease, transform 0.22s ease;
+      }
+
+      .tour-step-pill.active {
+        color: var(--he-ink);
+        border-color: var(--he-ink);
+        background: var(--he-primary-soft);
+        font-weight: 600;
+        transform: translateY(-1px);
+      }
+
+      .tour-step-pill.active .step-dot {
+        background: var(--he-ink);
+        transform: scale(1.35);
+      }
+
+      .tour-step-sep {
+        color: var(--he-text-secondary);
+        opacity: 0.4;
+        font-size: 12px;
+        user-select: none;
+      }
+
+      .texture-tour-track {
+        width: min(460px, 100%);
+        height: 3px;
+        border-radius: 999px;
+        background: var(--he-border);
+        overflow: hidden;
+      }
+
+      .texture-tour-fill {
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--he-primary), var(--he-ink));
+        transition: width 0.1s linear;
+      }
+
+      .texture-tour-caption {
+        font-size: 12.5px;
+        color: var(--he-text-secondary);
+        letter-spacing: 0.08em;
+        text-align: center;
+        min-height: 22px;
       }
 
       .craft-specimen {
@@ -746,12 +1240,12 @@
         z-index: 1;
       }
 
-      .craft-specimen:hover {
+      .craft-grid:not(.is-rail-mode) .craft-specimen:hover {
         border-color: var(--he-ink);
         transform: translateY(-2px);
       }
 
-      .craft-specimen:active {
+      .craft-grid:not(.is-rail-mode) .craft-specimen:active {
         transform: var(--he-press-transform, scale(0.99));
       }
 
@@ -874,18 +1368,373 @@
         letter-spacing: 0.08em;
       }
 
-      /* === 卷二：传统色谱（9 竖笺 + 24 节气书签） === */
-      .classic-slips {
+      /* === 卷二：一屏定格 · 左稳右流分册翻卷（与卷一画卷横滑同源节奏） === */
+      .palettes-stage {
+        min-height: 360vh;
+        padding: 0;
+        border-bottom: 1px solid var(--he-border);
+        scroll-margin-top: 60px;
+      }
+
+      .palettes-pin {
+        position: sticky;
+        top: 60px;
+        min-height: calc(100vh - 60px);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 36px 0 40px;
+      }
+
+      .palette-workbench {
         display: grid;
-        grid-template-columns: repeat(9, minmax(0, 1fr));
+        grid-template-columns: minmax(340px, 392px) minmax(0, 1fr);
+        gap: 28px;
+        align-items: stretch;
+      }
+
+      .live-stage-col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .live-workbench {
+        flex: 1;
+        position: relative;
+        overflow: hidden;
+        background: var(--he-panel-bg);
+        backdrop-filter: var(--he-backdrop, none);
+        -webkit-backdrop-filter: var(--he-backdrop, none);
+        border: var(--he-border-width, 1px) solid var(--he-border);
+        border-radius: var(--he-radius-lg, 16px);
+        box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-md);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .wb-ribbon {
+        height: 4px;
+        width: 100%;
+        background: linear-gradient(90deg, var(--he-primary) 0%, var(--he-swatch) 62%, var(--he-seal) 100%);
+        transition: background 0.25s ease;
+      }
+
+      .wb-color-canvas {
+        position: relative;
+        height: 172px;
+        background: var(--he-swatch);
+        border-bottom: var(--he-border-width, 1px) solid var(--he-border);
+        padding: 14px 16px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        overflow: hidden;
+        transition: background-color 0.25s ease;
+      }
+
+      .wb-color-canvas::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(0, 0, 0, 0.10) 100%);
+        pointer-events: none;
+      }
+
+      .wb-watermark {
+        position: absolute;
+        right: 16px;
+        top: 50%;
+        transform: translateY(-52%);
+        font-size: 68px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        color: rgba(255, 255, 255, 0.22);
+        pointer-events: none;
+        user-select: none;
+        white-space: nowrap;
+      }
+
+      .wb-canvas-top,
+      .wb-canvas-bottom {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
         gap: 10px;
-        margin-bottom: 36px;
+      }
+
+      .wb-canvas-pill {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border-radius: var(--he-radius-badge, 999px);
+        background: var(--he-panel-bg);
+        color: var(--he-text);
+        border: 1px solid var(--he-border);
+        font-size: 11.5px;
+        letter-spacing: 0.08em;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+
+      .wb-body {
+        flex: 1;
+        padding: 20px 22px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .wb-head {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .wb-title-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .wb-chop {
+        width: 34px;
+        height: 34px;
+        border-radius: var(--he-radius-badge, 4px);
+        background: var(--he-seal);
+        color: var(--he-on-seal);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 700;
+        flex-shrink: 0;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28), 0 3px 10px rgba(0, 0, 0, 0.16);
+      }
+
+      .wb-name {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        color: var(--he-ink);
+        line-height: 1.25;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      /* 锁定两行高度，切换任意单行/双行诗句时卡片绝不跳动 */
+      .wb-prose {
+        margin: 0;
+        font-size: 13px;
+        color: var(--he-text-secondary);
+        line-height: 1.65;
+        height: calc(1.65em * 2);
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+
+      /* 四轨色卡：加大色块面积，点击即可复制 HEX */
+      .wb-swatches {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+      }
+
+      .wb-sw-item {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding: 0;
+        border: none;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .wb-sw-chip {
+        height: 38px;
+        border-radius: var(--he-radius-sm, 6px);
+        border: 1px solid var(--he-border-strong);
+        transition: background-color 0.2s ease, transform 0.15s ease;
+      }
+
+      .wb-sw-item:hover .wb-sw-chip {
+        transform: translateY(-2px);
+      }
+
+      .wb-sw-lbl {
+        font-size: 11px;
+        color: var(--he-text-secondary);
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+        line-height: 1.25;
+      }
+
+      .wb-footer {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 14px;
+        border-top: 1px solid var(--he-border);
+      }
+
+      .wb-controls-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .wb-progress-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .wb-progress-meta {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        color: var(--he-text-secondary);
+      }
+
+      .wb-progress-track {
+        height: 4px;
+        border-radius: 999px;
+        background: var(--he-hover-bg);
+        overflow: hidden;
+      }
+
+      .wb-progress-fill {
+        height: 100%;
+        width: 20%;
+        border-radius: 999px;
+        background: var(--he-primary);
+        transition: width 0.25s ease, background-color 0.2s ease;
+      }
+
+      /* 右栏：六册横向翻卷舞台（传统九色 / 春 / 夏 / 秋 / 冬 / 岁时） */
+      .folio-book {
+        position: relative;
+        min-width: 0;
+        min-height: 454px;
+        border-radius: var(--he-radius-lg, 16px);
+        background: var(--he-panel-bg);
+        backdrop-filter: var(--he-backdrop, none);
+        -webkit-backdrop-filter: var(--he-backdrop, none);
+        border: var(--he-border-width, 1px) solid var(--he-border);
+        box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .folio-pages {
+        position: relative;
+        flex: 1;
+        min-height: 452px;
+      }
+
+      .folio-page {
+        padding: 24px 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        height: 100%;
+      }
+
+      .folio-pages.is-folio-rail .folio-page {
+        position: absolute;
+        inset: 0;
+        will-change: transform, opacity;
+      }
+
+      .folio-pages:not(.is-folio-rail) .folio-page {
+        display: none;
+      }
+
+      .folio-pages:not(.is-folio-rail) .folio-page.is-tab-active {
+        display: flex;
+      }
+
+      .folio-page-head {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding-bottom: 12px;
+        border-bottom: 1px solid var(--he-border);
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+
+      .folio-page-title {
+        font-size: 19px;
+        letter-spacing: 0.2em;
+        color: var(--he-ink);
+        font-weight: 600;
+      }
+
+      .folio-page-sub {
+        font-size: 12.5px;
+        color: var(--he-text-secondary);
+        letter-spacing: 0.1em;
+      }
+
+      /* 传统九色：优雅宽松的九宫格（3×3，填满单册空间） */
+      .classic-slips {
+        flex: 1;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: 1fr;
+        gap: 14px;
+        margin-bottom: 0;
+      }
+
+      /* 纯净主色画幅 + 底栏「三圆一方印」四色珠（本色/填色/墨字圆珠 + 印泥方印） */
+      .card-swatch-head {
+        width: 100%;
+        flex-shrink: 0;
+        border-bottom: 1px solid var(--he-border);
+        transition: background-color 0.25s ease;
+      }
+
+      .quad-beads {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .quad-bead {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14);
+        transition: background-color 0.25s ease, transform 0.18s ease;
+      }
+
+      .quad-bead.is-seal {
+        border-radius: 2.5px;
       }
 
       .color-slip {
         position: relative;
         display: flex;
         flex-direction: column;
+        align-items: stretch;
         padding: 0;
         border: var(--he-border-width, 1px) solid var(--he-border);
         border-radius: var(--he-radius-md, 12px);
@@ -902,7 +1751,7 @@
       }
 
       body:not(.is-touring) .color-slip:hover {
-        transform: translateY(-4px);
+        transform: translateY(-2px);
         border-color: var(--he-ink);
         box-shadow: var(--he-shadow-md);
       }
@@ -912,7 +1761,7 @@
       }
 
       .color-slip:active {
-        transform: scale(0.97);
+        transform: var(--he-press-transform, scale(0.97));
       }
 
       .color-slip.active {
@@ -920,34 +1769,32 @@
         box-shadow: 0 0 0 1.5px var(--he-ink), var(--he-shadow-md);
       }
 
-      .slip-swatch {
-        height: 68px;
-        width: 100%;
-        position: relative;
-      }
-
-      .slip-seal-dot {
-        position: absolute;
-        right: 7px;
-        bottom: 7px;
-        width: 10px;
-        height: 10px;
-        border-radius: 2px;
-        border: 1px solid rgba(255, 255, 255, 0.55);
+      .slip-swatch-head {
+        height: 36px;
       }
 
       .slip-body {
-        padding: 10px 6px 12px;
+        padding: 10px 13px 12px;
         display: flex;
         flex-direction: column;
+        justify-content: center;
+        align-items: stretch;
+        gap: 4px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .slip-head-row {
+        display: flex;
         align-items: center;
-        gap: 3px;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       .slip-name {
-        font-size: 14px;
+        font-size: 15px;
         font-weight: 600;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.12em;
         white-space: nowrap;
       }
 
@@ -1004,30 +1851,35 @@
       }
 
       .bookmark-grid {
+        flex: 1;
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 9px;
+        grid-auto-rows: 1fr;
+        gap: 14px;
       }
 
       .solar-bookmark {
         position: relative;
         display: flex;
+        flex-direction: column;
         align-items: stretch;
         padding: 0;
         border: var(--he-border-width, 1px) solid var(--he-border);
-        border-radius: var(--he-radius-sm, 8px);
+        border-radius: var(--he-radius-md, 12px);
         background: var(--he-surface-bg);
         color: var(--he-text);
         font: inherit;
         text-align: left;
         overflow: hidden;
         cursor: pointer;
+        box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-sm);
         transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
       }
 
       body:not(.is-touring) .solar-bookmark:hover {
         transform: translateY(-2px);
         border-color: var(--he-ink);
+        box-shadow: var(--he-shadow-md);
       }
 
       body.is-touring .solar-bookmark:hover {
@@ -1040,45 +1892,50 @@
 
       .solar-bookmark.active {
         border-color: var(--he-ink);
-        box-shadow: 0 0 0 1px var(--he-ink);
+        box-shadow: 0 0 0 1.5px var(--he-ink), var(--he-shadow-md);
       }
 
-      .bm-stripe {
-        width: 7px;
-        flex-shrink: 0;
+      .bm-swatch-head {
+        height: 54px;
       }
 
       .bm-body {
         flex: 1;
         min-width: 0;
-        padding: 9px 10px;
+        padding: 13px 15px 14px;
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        justify-content: space-between;
+        gap: 8px;
       }
 
       .bm-top {
         display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .bm-foot {
+        display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 4px;
+        gap: 8px;
+      }
+
+      .bm-foot .quad-bead {
+        width: 11px;
+        height: 11px;
       }
 
       .bm-term {
-        font-size: 14px;
+        font-size: 17px;
         font-weight: 600;
-        letter-spacing: 0.1em;
-      }
-
-      .bm-seal {
-        width: 8px;
-        height: 8px;
-        border-radius: 2px;
-        flex-shrink: 0;
+        letter-spacing: 0.14em;
       }
 
       .bm-color {
-        font-size: 12px;
+        font-size: 12.5px;
         color: var(--he-text-secondary);
         white-space: nowrap;
         overflow: hidden;
@@ -1086,16 +1943,93 @@
       }
 
       .bm-phenology {
-        font-size: 12px;
+        font-size: 12.5px;
         color: var(--he-text-secondary);
         opacity: 0.85;
-        letter-spacing: 0.06em;
+        letter-spacing: 0.08em;
+        white-space: nowrap;
       }
 
-      /* 岁时彩蛋条 */
+      /* 岁时节令分册（2×2 节令大卡 + 底部秘色彩蛋区） */
+      .special-folio-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .festival-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+
+      .festival-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding: 0;
+        border: var(--he-border-width, 1px) solid var(--he-border);
+        border-radius: var(--he-radius-md, 12px);
+        background: var(--he-surface-bg);
+        color: var(--he-text);
+        font: inherit;
+        text-align: left;
+        overflow: hidden;
+        cursor: pointer;
+        box-shadow: var(--he-surface-highlight, 0 0 0 0 transparent), var(--he-shadow-sm);
+        transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      body:not(.is-touring) .festival-card:hover {
+        transform: translateY(-2px);
+        border-color: var(--he-ink);
+        box-shadow: var(--he-shadow-md);
+      }
+
+      .festival-card.active {
+        border-color: var(--he-ink);
+        box-shadow: 0 0 0 1.5px var(--he-ink), var(--he-shadow-md);
+      }
+
+      .festival-swatch-head {
+        height: 46px;
+      }
+
+      .festival-body {
+        padding: 13px 15px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .festival-head-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .festival-name {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+      }
+
+      .festival-note {
+        font-size: 12.5px;
+        color: var(--he-text-secondary);
+        line-height: 1.5;
+      }
+
       .easter-strip {
-        margin-top: 24px;
-        padding-top: 20px;
+        margin-top: 0;
+        padding-top: 16px;
         border-top: 1px dashed var(--he-border-strong);
         display: flex;
         align-items: center;
@@ -1152,7 +2086,25 @@
         border: 1px solid var(--he-border-strong);
       }
 
-      /* === 卷三：案头引用 === */
+      /* === 卷三：案头引用（与序、卷一、卷二统一全屏居中版式） === */
+      .usage-stage {
+        min-height: calc(100vh - 60px);
+        padding: 0;
+        border-bottom: none;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        scroll-margin-top: 60px;
+      }
+
+      .usage-stage-body {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 40px 0 24px;
+      }
+
       .code-folio {
         border-radius: var(--he-radius-md, 12px);
         border: var(--he-border-width, 1px) solid var(--he-border);
@@ -1177,6 +2129,7 @@
       .code-folio-pre {
         margin: 0;
         padding: 18px 22px;
+        min-height: 400px;
         overflow-x: auto;
         font-size: 13px;
         line-height: 1.75;
@@ -1244,7 +2197,8 @@
 
       /* 卷尾落款 */
       .colophon {
-        padding: 36px 0 52px;
+        padding: 20px 0 32px;
+        border-top: 1px solid var(--he-border);
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -1255,15 +2209,65 @@
         color: var(--he-text-secondary);
       }
 
-      @media (max-width: 1080px) {
-        .classic-slips {
-          grid-template-columns: repeat(3, minmax(0, 1fr));
+      @media (max-width: 1260px) {
+        .act-rail {
+          display: none;
+        }
+      }
+
+      @media (max-width: 1040px) {
+        .palettes-stage {
+          min-height: auto;
+          padding: 56px 0;
+        }
+        .palettes-pin {
+          position: static;
+          min-height: auto;
+          padding: 0;
+        }
+        .palette-workbench {
+          grid-template-columns: 1fr;
+        }
+        .folio-book,
+        .folio-pages {
+          min-height: 0;
+        }
+        #palette-tour-track {
+          display: none;
+        }
+        .live-stage-col {
+          scroll-margin-top: 120px;
+        }
+        .chapter {
+          scroll-margin-top: 116px;
+        }
+        .mobile-swatch-bar {
+          display: block;
         }
       }
 
       @media (max-width: 900px) {
         .scroll-wrap {
           padding: 0 20px;
+        }
+        .hero-scroll,
+        .usage-stage {
+          min-height: auto;
+        }
+        .usage-stage-body {
+          padding: 44px 0 24px;
+        }
+        .textures-stage {
+          min-height: auto;
+          padding: 48px 0;
+        }
+        .textures-pin {
+          position: static;
+          min-height: auto;
+          padding: 0;
+        }
+        #texture-tour-rail {
+          display: none;
         }
         .hero-layout,
         .craft-grid,
@@ -1295,6 +2299,7 @@
         .folio-head {
           flex-direction: column;
           gap: 16px;
+          min-height: 0;
         }
         .vertical-title-col {
           flex-direction: row;
@@ -1303,22 +2308,34 @@
           padding-right: 0;
           padding-bottom: 12px;
           width: 100%;
+          min-height: 0;
           justify-content: flex-start;
         }
         .vertical-term,
         .vertical-seal {
           writing-mode: horizontal-tb;
+          min-height: 0;
         }
         .vertical-term {
           font-size: 40px;
         }
+        .folio-desc {
+          min-height: 0;
+        }
+        .code-folio-pre {
+          min-height: 0;
+        }
         .pigment-row,
-        .bookmark-grid {
+        .bookmark-grid,
+        .festival-grid {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .classic-slips {
           grid-template-columns: repeat(3, minmax(0, 1fr));
           gap: 8px;
+        }
+        .folio-page {
+          padding: 16px;
         }
         .chapter {
           padding: 44px 0;
@@ -1345,6 +2362,42 @@
 
     <div id="seal-toast" class="seal-toast serif" role="status" aria-live="polite"></div>
     <canvas id="atmosphere-canvas" class="atmosphere-canvas" aria-hidden="true"></canvas>
+
+    <!-- 固定全景山水视差舞台：随滚轮呈现三层远中近景深视差 -->
+    <div class="fixed-stage" aria-hidden="true">
+      <div class="stage-wash"></div>
+      <svg class="mountains-bg" viewBox="0 0 1440 300" preserveAspectRatio="none">
+        <g class="mtn-layer mtn-far">
+          <path
+            d="M-60,210 C180,128 340,178 560,118 C780,62 940,168 1180,102 C1320,64 1420,116 1500,98 L1500,320 L-60,320 Z"
+            fill="var(--he-swatch)"
+            opacity="0.10"
+          />
+        </g>
+        <g class="mtn-layer mtn-mid">
+          <path
+            d="M-60,238 C220,176 410,214 640,156 C870,98 1060,194 1280,148 C1380,126 1445,156 1500,142 L1500,320 L-60,320 Z"
+            fill="var(--he-ink)"
+            opacity="0.068"
+          />
+        </g>
+        <g class="mtn-layer mtn-near">
+          <path
+            d="M-60,268 C260,224 500,252 780,216 C1040,182 1240,238 1500,204 L1500,320 L-60,320 Z"
+            fill="var(--he-ink)"
+            opacity="0.048"
+          />
+        </g>
+      </svg>
+    </div>
+
+    <!-- 右缘竖排四幕进度标 -->
+    <nav class="act-rail" aria-label="卷目导航">
+      <button type="button" class="act-dot active serif" data-act-target="act-hero" title="序 · 四时星盘" aria-label="跳至第一幕：序">序</button>
+      <button type="button" class="act-dot serif" data-act-target="textures" title="卷一 · 三境材质" aria-label="跳至卷一：三境材质">境</button>
+      <button type="button" class="act-dot serif" data-act-target="palettes" title="卷二 · 传统色谱" aria-label="跳至卷二：传统色谱">色</button>
+      <button type="button" class="act-dot serif" data-act-target="usage" title="卷三 · 案头引用" aria-label="跳至卷三：案头引用">引</button>
+    </nav>
 
     <!-- 书眉 -->
     <header class="masthead">
@@ -1384,30 +2437,30 @@
       </div>
     </header>
 
-    <!-- 卷首：四时山水画卷 -->
-    <section class="hero-scroll" aria-label="四时节气色卷">
-      <div class="hero-wash" aria-hidden="true"></div>
+    <!-- 移动端/平板 52px 吸顶实时试色条（<1040px 滚出首屏后自动滑出） -->
+    <div id="mobile-swatch-bar" class="mobile-swatch-bar" aria-label="当前实时配色条">
+      <div class="wb-ribbon" aria-hidden="true"></div>
+      <div class="mobile-bar-inner">
+        <button type="button" id="mob-bar-jump" class="mobile-bar-left" title="回到实时展台">
+          <span class="mobile-dots" aria-hidden="true">
+            <span id="mob-d1" class="mobile-dot"></span>
+            <span id="mob-d2" class="mobile-dot"></span>
+            <span id="mob-d3" class="mobile-dot"></span>
+            <span id="mob-d4" class="mobile-dot"></span>
+          </span>
+          <span id="mob-name" class="mobile-bar-name serif">立春 · 迎春黄</span>
+        </button>
+        <div class="mobile-bar-right">
+          <span id="mob-seal-badge" class="he-badge-seal serif">东风解冻</span>
+          <button type="button" id="mob-btn-tour" class="he-btn he-btn-primary" style="padding: 4px 10px; font-size: 12px">定格</button>
+        </div>
+      </div>
+    </div>
 
-      <svg class="mountains-bg" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
-        <path
-          d="M0,165 C180,105 320,145 520,98 C720,52 880,138 1120,82 C1260,50 1360,92 1440,78 L1440,220 L0,220 Z"
-          fill="var(--he-swatch)"
-          opacity="0.09"
-        />
-        <path
-          d="M0,185 C220,138 390,170 610,124 C830,78 1020,156 1240,118 C1340,102 1395,124 1440,114 L1440,220 L0,220 Z"
-          fill="var(--he-ink)"
-          opacity="0.065"
-        />
-        <path
-          d="M0,206 C260,176 480,196 760,168 C1020,142 1220,188 1440,162 L1440,220 L0,220 Z"
-          fill="var(--he-ink)"
-          opacity="0.045"
-        />
-      </svg>
-
+    <!-- 第一幕 · 序：四时山水色卷 -->
+    <section class="hero-scroll" id="act-hero" aria-label="四时节气色卷">
       <div class="scroll-wrap hero-layout">
-        <div class="folio-left">
+        <div class="folio-left hero-left-stage">
           <div class="folio-head">
             <div class="vertical-title-col">
               <h1 id="hero-vertical-term" class="vertical-term serif">立春</h1>
@@ -1474,50 +2527,58 @@
           </div>
         </div>
 
-        <!-- 右侧：素笺日心 · 地球绕日公转二十四节气星盘（2.5× 超采样天体层 + 矢量 SVG 字标与节点） -->
-        <div class="astrolabe-wrap">
+        <!-- 右侧：素笺日心 · 可交互 3D 地球公转星盘（悬停微倾 · 拖拽进入立体日球浑天仪） -->
+        <div class="astrolabe-wrap hero-right-stage">
           <div class="astrolabe-stage" id="solar-dial-stage">
-            <canvas
-              id="solar-dial"
-              class="astrolabe-canvas"
-              width="1100"
-              height="1100"
-              aria-hidden="true"
-            ></canvas>
+            <canvas id="solar-dial-back" class="astrolabe-layer astrolabe-layer-back" aria-hidden="true"></canvas>
+            <svg id="solar-dial-svg-back" class="astrolabe-layer astrolabe-svg-back" viewBox="0 0 448 448" aria-hidden="true">
+              <g id="dial-nodes-back"></g>
+            </svg>
+            <canvas id="solar-dial-sun" class="astrolabe-layer astrolabe-layer-sun" aria-hidden="true"></canvas>
+            <button
+              type="button"
+              id="dial-core-btn"
+              class="astrolabe-core-btn"
+              title="点击定格当前节气"
+              aria-label="切换四时流转与定格"
+            >
+              <span id="dial-core-wrap" class="core-text-wrap">
+                <span id="dial-core-term" class="core-term serif">立春</span>
+                <span id="dial-core-sub" class="core-sub serif">东风解冻</span>
+              </span>
+              <span id="dial-core-hint" class="core-action-hint serif" aria-hidden="true">定格</span>
+            </button>
+            <canvas id="solar-dial-front" class="astrolabe-layer astrolabe-layer-front" aria-hidden="true"></canvas>
             <svg
               id="solar-dial-svg"
-              class="astrolabe-overlay"
-              viewBox="0 0 440 440"
+              class="astrolabe-layer astrolabe-svg-front"
+              viewBox="0 0 448 448"
               role="group"
               aria-label="二十四节气地球公转星盘"
             >
-              <circle cx="220" cy="220" r="166" fill="none" stroke="var(--he-border)" stroke-width="1" />
-              <g id="dial-nodes"></g>
+              <g id="dial-nodes-front"></g>
             </svg>
-            <div class="astrolabe-core-text">
-              <div id="dial-core-term" class="core-term serif">立春</div>
-              <div id="dial-core-sub" class="core-sub serif">东风解冻</div>
-            </div>
+            <button type="button" id="dial-reset-btn" class="dial-reset-btn serif" title="恢复正圆俯视角">归正</button>
           </div>
         </div>
       </div>
     </section>
 
     <main class="scroll-wrap">
-      <!-- 卷一：三境材质 -->
-      <section class="chapter" id="textures" aria-labelledby="heading-textures">
-        <div class="chapter-head">
-          <div class="chapter-title-group">
-            <span class="chapter-num serif">卷一</span>
-            <h2 id="heading-textures" class="chapter-title serif">三境材质 · 器物小景</h2>
+      <!-- 卷一：三境材质（桌面端粘性定格，随滚轮依次流转三境并归还原境） -->
+      <section class="chapter textures-stage" id="textures" aria-labelledby="heading-textures">
+        <div class="textures-pin">
+          <div class="chapter-head reveal-block">
+            <div class="chapter-title-group">
+              <span class="chapter-num serif">卷一</span>
+              <h2 id="heading-textures" class="chapter-title serif">三境材质 · 器物小景</h2>
+            </div>
           </div>
-          <p class="chapter-note">宣笺哑光纸托笺、瓷釉半透浮光、墨印锐角实框硬影；点击任意卡片切至该境。</p>
-        </div>
 
-        <div class="craft-grid" id="texture-cards">
+          <div class="craft-grid" id="texture-cards">
           <!-- 宣笺：哑光宣纸日历小笺 -->
           <div
-            class="craft-specimen"
+            class="craft-specimen reveal-card"
             data-he-texture="paper"
             data-he-tone="warm"
             data-pick-texture="paper"
@@ -1556,7 +2617,7 @@
 
           <!-- 瓷釉：半透毛玻璃宋瓷小景 -->
           <div
-            class="craft-specimen"
+            class="craft-specimen reveal-card"
             data-he-texture="porcelain"
             data-he-tone="cool"
             data-pick-texture="porcelain"
@@ -1583,7 +2644,7 @@
 
           <!-- 墨印：雕版落印极简工具小景 -->
           <div
-            class="craft-specimen"
+            class="craft-specimen reveal-card"
             data-he-texture="seal"
             data-pick-texture="seal"
             role="button"
@@ -1617,51 +2678,240 @@
             </div>
           </div>
         </div>
-      </section>
 
-      <!-- 卷二：传统色谱 -->
-      <section class="chapter" id="palettes" aria-labelledby="heading-palettes">
-        <div class="chapter-head">
-          <div class="chapter-title-group">
-            <span class="chapter-num serif">卷二</span>
-            <h2 id="heading-palettes" class="chapter-title serif">传统色谱 · 四时二十四气</h2>
-          </div>
-          <p class="chapter-note">七彩传统色与阴阳一体水墨共成八色，加四时流转共九格；色卡小方点为双色点睛印泥。</p>
-        </div>
-
-        <div id="static-palettes" class="classic-slips"></div>
-        <div id="season-palettes" class="seasons-scroll"></div>
-        <div id="special-palettes" class="easter-strip"></div>
-      </section>
-
-      <!-- 卷三：案头引用 -->
-      <section class="chapter" id="usage" aria-labelledby="heading-usage">
-        <div class="chapter-head">
-          <div class="chapter-title-group">
-            <span class="chapter-num serif">卷三</span>
-            <h2 id="heading-usage" class="chapter-title serif">案头引用 · 跨端接入</h2>
-          </div>
-          <p class="chapter-note">CSS 优先、零运行时依赖，原生、Vue 3 与 Svelte 皆可按需取用。</p>
-        </div>
-
-        <div class="code-folio">
-          <div class="code-folio-head">
-            <div class="ink-tabs" id="code-tab-switch" role="tablist" aria-label="框架接入代码">
-              <button type="button" class="ink-tab active" role="tab" aria-selected="true" data-code-tab="css">纯 CSS</button>
-              <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="vanilla">原生 JS</button>
-              <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="vue">Vue 3</button>
-              <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="svelte">Svelte</button>
+          <div class="texture-tour-rail" id="texture-tour-rail" aria-label="三境滚动切换进度">
+            <div class="texture-tour-steps" id="texture-tour-steps">
+              <button type="button" class="tour-step-pill" data-stage-idx="0">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">宣笺</span>
+              </button>
+              <span class="tour-step-sep" aria-hidden="true">→</span>
+              <button type="button" class="tour-step-pill" data-stage-idx="1">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">瓷釉</span>
+              </button>
+              <span class="tour-step-sep" aria-hidden="true">→</span>
+              <button type="button" class="tour-step-pill" data-stage-idx="2">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">墨印</span>
+              </button>
             </div>
-            <button type="button" id="btn-copy-code" class="he-btn">誊录代码</button>
+            <div class="texture-tour-track" aria-hidden="true">
+              <div id="texture-tour-fill" class="texture-tour-fill"></div>
+            </div>
+            <div id="texture-tour-caption" class="texture-tour-caption serif">
+              向下轻滚，依次体察三境质感流转
+            </div>
           </div>
-          <pre class="code-folio-pre mono" role="tabpanel"><code id="code-content"></code></pre>
         </div>
       </section>
 
-      <footer class="colophon serif">
-        <span>合社色谱 · @heshe/theme · 明暗 × 质感 × 色彩 · 霞鹜文楷 + Maple Mono</span>
-        <span>兼容 uTools 8 · 原生 · Vue 3 · Svelte</span>
-      </footer>
+      <!-- 卷二：传统色谱（一屏定格 · 左栏实时展台 + 右栏六册横向翻卷，与卷一画卷节奏统一） -->
+      <section class="chapter palettes-stage" id="palettes" aria-labelledby="heading-palettes">
+        <div class="palettes-pin">
+          <div class="chapter-head reveal-block">
+            <div class="chapter-title-group">
+              <span class="chapter-num serif">卷二</span>
+              <h2 id="heading-palettes" class="chapter-title serif">传统色谱 · 四时二十四气</h2>
+            </div>
+          </div>
+
+          <div class="palette-workbench">
+            <!-- 左栏：精简色笺展台（大色面突出主色与印泥配搭） -->
+            <aside class="live-stage-col" id="live-workbench" aria-label="实时主题色笺展台">
+              <div class="live-workbench">
+                <div class="wb-color-canvas">
+                  <span id="wb-watermark" class="wb-watermark serif" aria-hidden="true">立春</span>
+                  <div class="wb-canvas-top">
+                    <span id="wb-mode-tex" class="wb-canvas-pill">昼 · 宣笺</span>
+                  </div>
+                  <div class="wb-canvas-bottom">
+                    <span id="wb-hero-hex" class="wb-canvas-pill mono">#E9C358</span>
+                    <span id="wb-chop" class="wb-chop serif" title="双色点睛印泥" aria-hidden="true">春</span>
+                  </div>
+                </div>
+
+                <div class="wb-body">
+                  <div class="wb-head">
+                    <div class="wb-title-row">
+                      <h3 id="wb-name" class="wb-name serif">立春 · 迎春黄</h3>
+                      <span id="wb-badge-seal" class="he-badge-seal serif" style="flex-shrink: 0">东风解冻</span>
+                    </div>
+                    <p id="wb-prose" class="wb-prose">东风解冻，新柳未青而迎春先黄，是一岁春信之始。</p>
+                  </div>
+
+                  <!-- 四轨色值块（点击复制色值） -->
+                  <div class="wb-swatches" aria-label="当前主题四轨色值">
+                    <button type="button" class="wb-sw-item" data-copy-hex="wb-hex-swatch" title="点击复制本色色值">
+                      <span id="wb-sw-swatch" class="wb-sw-chip"></span>
+                      <span class="wb-sw-lbl"><span class="serif">本色</span><span id="wb-hex-swatch" class="mono">#E9C358</span></span>
+                    </button>
+                    <button type="button" class="wb-sw-item" data-copy-hex="wb-hex-primary" title="点击复制填色色值">
+                      <span id="wb-sw-primary" class="wb-sw-chip"></span>
+                      <span class="wb-sw-lbl"><span class="serif">填色</span><span id="wb-hex-primary" class="mono">#966C0F</span></span>
+                    </button>
+                    <button type="button" class="wb-sw-item" data-copy-hex="wb-hex-ink" title="点击复制墨字色值">
+                      <span id="wb-sw-ink" class="wb-sw-chip"></span>
+                      <span class="wb-sw-lbl"><span class="serif">墨字</span><span id="wb-hex-ink" class="mono">#7E5908</span></span>
+                    </button>
+                    <button type="button" class="wb-sw-item" data-copy-hex="wb-hex-seal" title="点击复制印泥色值">
+                      <span id="wb-sw-seal" class="wb-sw-chip"></span>
+                      <span class="wb-sw-lbl"><span class="serif">印泥</span><span id="wb-hex-seal" class="mono">#4C8565</span></span>
+                    </button>
+                  </div>
+
+                  <div class="wb-footer">
+                    <div class="wb-controls-row">
+                      <button type="button" id="wb-btn-tour" class="he-btn he-btn-primary">定格</button>
+                      <button type="button" id="wb-btn-today" class="he-btn">今日节气</button>
+                      <button type="button" class="he-btn he-btn-ghost" data-he-toggle-mode>昼夜</button>
+                    </div>
+                    <div class="wb-progress-wrap">
+                      <div class="wb-progress-meta">
+                        <span id="wb-progress-label" class="serif">四时流转 · 第一气</span>
+                      </div>
+                      <div class="wb-progress-track">
+                        <div id="wb-progress-fill" class="wb-progress-fill"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </aside>
+
+            <!-- 右栏：六册横向翻卷色谱画册 -->
+            <div class="folio-book" aria-label="传统色谱六册画册">
+              <div class="folio-pages" id="folio-pages">
+                <!-- 分册 0：传统九色 -->
+                <div class="folio-page is-tab-active" data-folio-idx="0">
+                  <div class="folio-page-head">
+                    <span class="folio-page-title serif">传统九色</span>
+                    <span class="folio-page-sub serif">四时流转 · 七彩传统色 · 阴阳水墨</span>
+                  </div>
+                  <div id="static-palettes" class="classic-slips"></div>
+                </div>
+
+                <!-- 分册 1~4：四季二十四节气（由 JS 注入对应六气书签） -->
+                <div class="folio-page" data-folio-idx="1" data-season-folio="春">
+                  <div class="folio-page-head">
+                    <span class="folio-page-title serif">春 · 六气</span>
+                    <span class="folio-page-sub serif">东风解冻 · 桃李初芳</span>
+                  </div>
+                  <div class="bookmark-grid" data-season-grid="春"></div>
+                </div>
+
+                <div class="folio-page" data-folio-idx="2" data-season-folio="夏">
+                  <div class="folio-page-head">
+                    <span class="folio-page-title serif">夏 · 六气</span>
+                    <span class="folio-page-sub serif">长昼晴明 · 碧水微萤</span>
+                  </div>
+                  <div class="bookmark-grid" data-season-grid="夏"></div>
+                </div>
+
+                <div class="folio-page" data-folio-idx="3" data-season-folio="秋">
+                  <div class="folio-page-head">
+                    <span class="folio-page-title serif">秋 · 六气</span>
+                    <span class="folio-page-sub serif">凉风清肃 · 丹枫桂香</span>
+                  </div>
+                  <div class="bookmark-grid" data-season-grid="秋"></div>
+                </div>
+
+                <div class="folio-page" data-folio-idx="4" data-season-folio="冬">
+                  <div class="folio-page-head">
+                    <span class="folio-page-title serif">冬 · 六气</span>
+                    <span class="folio-page-sub serif">素雪寒松 · 一阳初生</span>
+                  </div>
+                  <div class="bookmark-grid" data-season-grid="冬"></div>
+                </div>
+
+                <!-- 分册 5：岁时节令与秘色彩蛋 -->
+                <div class="folio-page" data-folio-idx="5">
+                  <div class="folio-page-head">
+                    <span class="folio-page-title serif">岁时节令</span>
+                    <span class="folio-page-sub serif">四大传统佳节 · 隐藏秘色彩蛋</span>
+                  </div>
+                  <div class="special-folio-body">
+                    <div id="festival-cards" class="festival-grid"></div>
+                    <div id="special-palettes" class="easter-strip"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 卷二底部六册进度轨（与卷一完全统一的交互语言） -->
+          <div class="texture-tour-rail" id="palette-tour-rail" aria-label="色谱分册翻阅进度">
+            <div class="texture-tour-steps" id="palette-tour-steps">
+              <button type="button" class="tour-step-pill active" data-folio-target="0">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">九色</span>
+              </button>
+              <span class="tour-step-sep" aria-hidden="true">·</span>
+              <button type="button" class="tour-step-pill" data-folio-target="1">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">春</span>
+              </button>
+              <span class="tour-step-sep" aria-hidden="true">·</span>
+              <button type="button" class="tour-step-pill" data-folio-target="2">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">夏</span>
+              </button>
+              <span class="tour-step-sep" aria-hidden="true">·</span>
+              <button type="button" class="tour-step-pill" data-folio-target="3">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">秋</span>
+              </button>
+              <span class="tour-step-sep" aria-hidden="true">·</span>
+              <button type="button" class="tour-step-pill" data-folio-target="4">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">冬</span>
+              </button>
+              <span class="tour-step-sep" aria-hidden="true">·</span>
+              <button type="button" class="tour-step-pill" data-folio-target="5">
+                <span class="step-dot" aria-hidden="true"></span>
+                <span class="step-txt serif">岁时</span>
+              </button>
+            </div>
+            <div class="texture-tour-track" id="palette-tour-track" aria-hidden="true">
+              <div id="palette-tour-fill" class="texture-tour-fill"></div>
+            </div>
+            <div id="palette-tour-caption" class="texture-tour-caption serif">
+              轻滚翻阅各册色谱 · 悬停预览，点选定格
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 卷三：案头引用（全屏居中，与序、卷一、卷二保持统一一幕节奏） -->
+      <section class="chapter usage-stage" id="usage" aria-labelledby="heading-usage">
+        <div class="usage-stage-body">
+          <div class="chapter-head reveal-block">
+            <div class="chapter-title-group">
+              <span class="chapter-num serif">卷三</span>
+              <h2 id="heading-usage" class="chapter-title serif">案头引用 · 跨端接入</h2>
+            </div>
+            <p class="chapter-note">CSS 优先、零运行时依赖，原生、Vue 3 与 Svelte 皆可按需取用。</p>
+          </div>
+
+          <div class="code-folio reveal-block">
+            <div class="code-folio-head">
+              <div class="ink-tabs" id="code-tab-switch" role="tablist" aria-label="框架接入代码">
+                <button type="button" class="ink-tab active" role="tab" aria-selected="true" data-code-tab="css">纯 CSS</button>
+                <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="vanilla">原生 JS</button>
+                <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="vue">Vue 3</button>
+                <button type="button" class="ink-tab" role="tab" aria-selected="false" data-code-tab="svelte">Svelte</button>
+              </div>
+              <button type="button" id="btn-copy-code" class="he-btn">誊录代码</button>
+            </div>
+            <pre class="code-folio-pre mono" role="tabpanel"><code id="code-content"></code></pre>
+          </div>
+        </div>
+
+        <footer class="colophon serif">
+          <span>合社色谱 · @heshe/theme · 明暗 × 质感 × 色彩 · 霞鹜文楷 + Maple Mono</span>
+          <span>兼容 uTools 8 · 原生 · Vue 3 · Svelte</span>
+        </footer>
+      </section>
     </main>
 
     <script type="module">
@@ -1682,6 +2932,16 @@
       import { createAtmosphere, resolveAtmosphereScene } from '/src/atmosphere.js';
 
       const manager = getDefaultThemeManager();
+
+      // 区分键盘导航与鼠标点击：仅键盘 Tab/方向键时展示焦点框，鼠标点选零黑框
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Tab' || e.key.startsWith('Arrow')) {
+          document.body.classList.add('he-kb-focus');
+        }
+      });
+      window.addEventListener('pointerdown', () => {
+        document.body.classList.remove('he-kb-focus');
+      }, { passive: true });
 
       const TONE_LABELS = { warm: '暖色温', cool: '冷色温', neutral: '中性色温' };
       const MODE_LABELS = { light: '昼', dark: '夜' };
@@ -1762,13 +3022,52 @@
       const tourStepLabel = document.getElementById('tour-step-label');
       const brandChopEl = document.getElementById('brand-chop');
       const sealToastEl = document.getElementById('seal-toast');
-      const solarDialCanvas = document.getElementById('solar-dial');
-      const dialNodesEl = document.getElementById('dial-nodes');
+      const solarDialStageEl = document.getElementById('solar-dial-stage');
+      const solarDialBackCanvas = document.getElementById('solar-dial-back');
+      const solarDialSunCanvas = document.getElementById('solar-dial-sun');
+      const solarDialFrontCanvas = document.getElementById('solar-dial-front');
+      const dialNodesBackEl = document.getElementById('dial-nodes-back');
+      const dialNodesFrontEl = document.getElementById('dial-nodes-front');
+      const dialResetBtnEl = document.getElementById('dial-reset-btn');
+      const dialCoreBtnEl = document.getElementById('dial-core-btn');
+      const dialCoreWrapEl = document.getElementById('dial-core-wrap');
       const dialCoreTermEl = document.getElementById('dial-core-term');
       const dialCoreSubEl = document.getElementById('dial-core-sub');
+      const dialCoreHintEl = document.getElementById('dial-core-hint');
       const staticPalettesEl = document.getElementById('static-palettes');
-      const seasonPalettesEl = document.getElementById('season-palettes');
+      const festivalCardsEl = document.getElementById('festival-cards');
       const specialPalettesEl = document.getElementById('special-palettes');
+
+      // 卷二色笺展台 + 移动端吸顶条 DOM 引用
+      const wbWatermarkEl = document.getElementById('wb-watermark');
+      const wbHeroHexEl = document.getElementById('wb-hero-hex');
+      const wbChopEl = document.getElementById('wb-chop');
+      const wbNameEl = document.getElementById('wb-name');
+      const wbProseEl = document.getElementById('wb-prose');
+      const wbModeTexEl = document.getElementById('wb-mode-tex');
+      const wbSwSwatchEl = document.getElementById('wb-sw-swatch');
+      const wbSwPrimaryEl = document.getElementById('wb-sw-primary');
+      const wbSwInkEl = document.getElementById('wb-sw-ink');
+      const wbSwSealEl = document.getElementById('wb-sw-seal');
+      const wbHexSwatchEl = document.getElementById('wb-hex-swatch');
+      const wbHexPrimaryEl = document.getElementById('wb-hex-primary');
+      const wbHexInkEl = document.getElementById('wb-hex-ink');
+      const wbHexSealEl = document.getElementById('wb-hex-seal');
+      const wbBtnTour = document.getElementById('wb-btn-tour');
+      const wbBtnToday = document.getElementById('wb-btn-today');
+      const wbBadgeSealEl = document.getElementById('wb-badge-seal');
+      const wbProgressLabelEl = document.getElementById('wb-progress-label');
+      const wbProgressFillEl = document.getElementById('wb-progress-fill');
+
+      const mobileBarEl = document.getElementById('mobile-swatch-bar');
+      const mobBarJumpBtn = document.getElementById('mob-bar-jump');
+      const mobD1El = document.getElementById('mob-d1');
+      const mobD2El = document.getElementById('mob-d2');
+      const mobD3El = document.getElementById('mob-d3');
+      const mobD4El = document.getElementById('mob-d4');
+      const mobNameEl = document.getElementById('mob-name');
+      const mobSealBadgeEl = document.getElementById('mob-seal-badge');
+      const mobBtnTour = document.getElementById('mob-btn-tour');
 
       function announce(msg) {
         announcerEl.textContent = '';
@@ -1777,18 +3076,55 @@
         });
       }
 
-      // === 素笺日心 · 地球绕日公转二十四节气星盘（2.5× 超采样天体 Canvas + 矢量 SVG 节气字标） ===
+      // === 素笺日心 · 可交互 3D 浑天仪星盘（正圆俯视洁净无中线 ↔ 拖拽真三维日球 + 地轴/赤道渐显 + 严格前后遮挡 + 拖拽回正） ===
       const orbitDial = (() => {
-        const SIZE = 440;
-        const CX = 220;
-        const CY = 220;
+        const SIZE = 448;
+        const CX = SIZE / 2;
+        const CY = SIZE / 2;
+        const ORBIT_R = 124;
+        const RING_R = 168;
+        const LABEL_R = 199;
         const OBLIQUITY = (23.44 * Math.PI) / 180;
-        // 最低 2.5× 超采样，彻底消除 DPR 1 屏幕上的圆弧与斜线锯齿
+        const AXIS = { x: Math.sin(OBLIQUITY), y: Math.cos(OBLIQUITY), z: 0 };
+
         const scale = Math.max(window.devicePixelRatio || 1, 2.5);
-        solarDialCanvas.width = Math.round(SIZE * scale);
-        solarDialCanvas.height = Math.round(SIZE * scale);
-        const ctx = solarDialCanvas.getContext('2d');
-        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        for (const c of [solarDialBackCanvas, solarDialSunCanvas, solarDialFrontCanvas]) {
+          c.width = Math.round(SIZE * scale);
+          c.height = Math.round(SIZE * scale);
+        }
+        const ctxBack = solarDialBackCanvas.getContext('2d');
+        const ctxSun = solarDialSunCanvas.getContext('2d');
+        const ctxFront = solarDialFrontCanvas.getContext('2d');
+        for (const c of [ctxBack, ctxSun, ctxFront]) {
+          c.setTransform(scale, 0, 0, scale, 0, 0);
+        }
+
+        // 离屏 3D 逐像素受光地球
+        const SPHERE_RES = 84;
+        const sphereOff = document.createElement('canvas');
+        sphereOff.width = SPHERE_RES;
+        sphereOff.height = SPHERE_RES;
+        const sCtx = sphereOff.getContext('2d');
+        const sphereImg = sCtx.createImageData(SPHERE_RES, SPHERE_RES);
+
+        const REST_PITCH = 90;
+        const REST_YAW = 0;
+        const REST_BANK = 0;
+        let targetPitch = REST_PITCH;
+        let targetYaw = REST_YAW;
+        let targetBank = REST_BANK;
+        let curPitch = REST_PITCH;
+        let curYaw = REST_YAW;
+        let curBank = REST_BANK;
+        let hasCustomAngle = false;
+
+        let pointerDown = false;
+        let isDragging = false;
+        let downX = 0;
+        let downY = 0;
+        let lastX = 0;
+        let lastY = 0;
+        let suppressNextClick = false;
 
         let displayTermPos = 0;
         let targetTermPos = 0;
@@ -1806,23 +3142,75 @@
         };
         let dialRaf = 0;
 
-        // 冬至(idx=21, λ=270°) 在右(0°)，春分(idx=3)在上(-90°)，夏至(idx=9)在左(-180°)，秋分(idx=15)在下(-270°)
-        function termToOrbitAngle(termFloat) {
-          const lonDeg = (315 + termFloat * 15) % 360;
-          const deltaFromWinter = (lonDeg - 270 + 360) % 360;
-          return -(deltaFromWinter * Math.PI) / 180;
+        function dot3(a, b) {
+          return a.x * b.x + a.y * b.y + a.z * b.z;
         }
 
-        // 用原生矢量 SVG 绘制外圈 24 节气节点与 13px 清晰中文标签（零锯齿 + 完整键盘聚焦）
-        const svgNodes = [];
-        SOLAR_PALETTES.forEach((item, idx) => {
-          const ang = termToOrbitAngle(idx);
-          const cx = CX + 166 * Math.cos(ang);
-          const cy = CY + 166 * Math.sin(ang);
-          const lx = CX + 196 * Math.cos(ang);
-          const ly = CY + 196 * Math.sin(ang);
-          const isMajor = idx % 6 === 3;
+        // 正交 3D 相机基：pitch=90°,yaw=0°,bank=0° 为严格对称正圆；悬停仅驱动 pitch 与 bank（绕竖轴侧倾），保证冬至与夏至始终水平齐平
+        function getCameraBasis(pitchDeg, yawDeg, bankDeg) {
+          const p = (pitchDeg * Math.PI) / 180;
+          const y = (yawDeg * Math.PI) / 180;
+          const b = (bankDeg * Math.PI) / 180;
+          const cp = Math.cos(p);
+          const sp = Math.sin(p);
+          const cy = Math.cos(y);
+          const sy = Math.sin(y);
+          const cb = Math.cos(b);
+          const sb = Math.sin(b);
 
+          const r0 = { x: cy, y: 0, z: -sy };
+          const u0 = { x: -sp * sy, y: cp, z: -sp * cy };
+          const v0 = { x: cp * sy, y: sp, z: cp * cy };
+
+          return {
+            right: {
+              x: r0.x * cb - v0.x * sb,
+              y: r0.y * cb - v0.y * sb,
+              z: r0.z * cb - v0.z * sb,
+            },
+            up: u0,
+            view: {
+              x: r0.x * sb + v0.x * cb,
+              y: r0.y * sb + v0.y * cb,
+              z: r0.z * sb + v0.z * cb,
+            },
+            focal: 900,
+            camDist: 900,
+          };
+        }
+
+        function project3D(pt, cam) {
+          const xCam = dot3(pt, cam.right);
+          const yCam = dot3(pt, cam.up);
+          const zCam = dot3(pt, cam.view);
+          const persp = cam.focal / Math.max(300, cam.camDist - zCam);
+          return { x: CX + xCam * persp, y: CY - yCam * persp, z: zCam, scale: persp };
+        }
+
+        function termToWorldPos(termFloat, R) {
+          const lonDeg = (315 + termFloat * 15) % 360;
+          const deltaDeg = (lonDeg - 270 + 360) % 360;
+          const rad = (deltaDeg * Math.PI) / 180;
+          return { x: R * Math.cos(rad), y: 0, z: -R * Math.sin(rad), lonDeg, rad };
+        }
+
+        function hexToRgb(hex) {
+          const h = (toHex(hex) || '#5A9AA8').replace('#', '');
+          const n = parseInt(h.length === 3 ? h.split('').map((c) => c + c).join('') : h, 16);
+          return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+        }
+
+        function resetCamera() {
+          hasCustomAngle = false;
+          targetPitch = REST_PITCH;
+          targetYaw = REST_YAW;
+          targetBank = REST_BANK;
+          dialResetBtnEl?.classList.remove('visible');
+        }
+
+        // 外圈 24 节气矢量 SVG 节点（随 zCam 自动切换前后层）
+        const svgNodes = SOLAR_PALETTES.map((item, idx) => {
+          const isMajor = idx % 6 === 3;
           const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           g.classList.add('dial-node');
           g.setAttribute('role', 'button');
@@ -1833,14 +3221,10 @@
           title.textContent = `${item.name} · ${item.phenology}`;
 
           const hit = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          hit.setAttribute('cx', cx.toFixed(1));
-          hit.setAttribute('cy', cy.toFixed(1));
           hit.setAttribute('r', '15');
           hit.setAttribute('fill', 'transparent');
 
           const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          halo.setAttribute('cx', cx.toFixed(1));
-          halo.setAttribute('cy', cy.toFixed(1));
           halo.setAttribute('r', '8.5');
           halo.setAttribute('fill', 'none');
           halo.setAttribute('stroke', 'var(--he-ink)');
@@ -1849,22 +3233,18 @@
 
           const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           dot.classList.add('node-dot');
-          dot.setAttribute('cx', cx.toFixed(1));
-          dot.setAttribute('cy', cy.toFixed(1));
           dot.setAttribute('r', isMajor ? '3.5' : '2.3');
           dot.setAttribute('fill', isMajor ? item.swatch : 'var(--he-border-strong)');
 
           const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           label.classList.add('serif', 'node-label');
-          label.setAttribute('x', lx.toFixed(1));
-          label.setAttribute('y', (ly + 4.5).toFixed(1));
           label.setAttribute('text-anchor', 'middle');
           label.setAttribute('font-size', isMajor ? '13.5' : '12.5');
           label.setAttribute('fill', isMajor ? 'var(--he-text)' : 'var(--he-text-secondary)');
-          label.setAttribute('opacity', isMajor ? '0.92' : '0.72');
           label.textContent = item.term;
 
           const pick = () => {
+            if (suppressNextClick) return;
             pauseTour();
             syncProgressIndicator(idx / 24);
             manager.setPalette(item.id);
@@ -1872,88 +3252,393 @@
           };
 
           g.append(title, hit, halo, dot, label);
-          g.addEventListener('click', pick);
+          g.addEventListener('click', (e) => {
+            e.stopPropagation();
+            pick();
+          });
           g.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               pick();
             }
           });
-          dialNodesEl.appendChild(g);
-          svgNodes.push({ halo, dot, label, item, isMajor });
+          dialNodesFrontEl.appendChild(g);
+          return { g, hit, halo, dot, label, item, idx, isMajor, layer: 'front' };
         });
 
-        function drawEarth(ex, ey, r) {
-          const sunAngle = Math.atan2(CY - ey, CX - ex);
-          ctx.save();
+        // 悬停水平齐平微倾 + 按住拖拽真 3D 旋转 + 拖回正圆自动吸附归正 + 双击/按钮归正
+        solarDialStageEl?.addEventListener('pointerdown', (e) => {
+          if (e.target instanceof Element && e.target.closest('#dial-reset-btn')) return;
+          pointerDown = true;
+          isDragging = false;
+          downX = lastX = e.clientX;
+          downY = lastY = e.clientY;
+        });
 
-          // 恒右倾 23.44° 地轴（夏至在左→北极倾阳；冬至在右→北极背阳）
+        window.addEventListener('pointermove', (e) => {
+          if (pointerDown) {
+            const totalDx = e.clientX - downX;
+            const totalDy = e.clientY - downY;
+            if (!isDragging && Math.hypot(totalDx, totalDy) > 4) {
+              isDragging = true;
+              hasCustomAngle = true;
+              targetBank = 0;
+              solarDialStageEl?.classList.add('is-dragging');
+              dialResetBtnEl?.classList.add('visible');
+            }
+            if (isDragging) {
+              const dx = e.clientX - lastX;
+              const dy = e.clientY - lastY;
+              targetPitch = Math.max(12, Math.min(90, targetPitch + dy * 0.42));
+              if (targetPitch > 76) {
+                // 向下拖回正圆俯视区时，偏航同步自然回正，保持冬至夏至水平齐平
+                targetYaw = (targetYaw + dx * 0.22) * 0.82;
+              } else {
+                targetYaw = ((targetYaw + dx * 0.45 + 540) % 360) - 180;
+              }
+            }
+            lastX = e.clientX;
+            lastY = e.clientY;
+            return;
+          }
+
+          if (!hasCustomAngle && solarDialStageEl) {
+            const rect = solarDialStageEl.getBoundingClientRect();
+            const inside =
+              e.clientX >= rect.left &&
+              e.clientX <= rect.right &&
+              e.clientY >= rect.top &&
+              e.clientY <= rect.bottom;
+            if (inside) {
+              const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+              const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+              // 悬停用 bank（绕竖轴侧倾）+ pitch（绕横轴俯仰），yaw 恒为 0°，保证冬至与夏至始终水平齐平
+              targetYaw = 0;
+              targetBank = nx * 13;
+              targetPitch = REST_PITCH + ny * 11;
+            } else {
+              targetYaw = REST_YAW;
+              targetBank = REST_BANK;
+              targetPitch = REST_PITCH;
+            }
+          }
+        });
+
+        window.addEventListener('pointerup', () => {
+          if (!pointerDown) return;
+          pointerDown = false;
+          if (isDragging) {
+            isDragging = false;
+            solarDialStageEl?.classList.remove('is-dragging');
+            // 拖回近正圆俯视（pitch ≥ 80°）松手时自动回正归零
+            if (targetPitch >= 80) {
+              resetCamera();
+            }
+            suppressNextClick = true;
+            setTimeout(() => {
+              suppressNextClick = false;
+            }, 40);
+          }
+        });
+
+        solarDialStageEl?.addEventListener('dblclick', (e) => {
+          if (e.target instanceof Element && (e.target.closest('#dial-core-btn') || e.target.closest('.dial-node'))) return;
+          resetCamera();
+        });
+
+        dialResetBtnEl?.addEventListener('click', (e) => {
+          e.stopPropagation();
+          resetCamera();
+        });
+
+        // 逐像素渲染 3D 光照地球（正圆俯视时无赤道/回归线，压低出现立体太阳时同步柔和显现）
+        function renderShadedEarthToOffscreen(sunDir, cam, swatchHex, inkHex, isDark, depth3D) {
+          const data = sphereImg.data;
+          const [sr, sg, sb] = hexToRgb(swatchHex);
+          const [ir, ig, ib] = hexToRgb(inkHex);
+          const eq1 = { x: 0, y: 0, z: 1 };
+          const eq2 = { x: Math.cos(OBLIQUITY), y: -Math.sin(OBLIQUITY), z: 0 };
+          const sinTropic = Math.sin(OBLIQUITY);
+          const lineStrength = Math.max(0, Math.min(1, (depth3D - 0.06) * 1.35));
+          const half = SPHERE_RES / 2;
+
+          for (let py = 0; py < SPHERE_RES; py++) {
+            const v = (half - (py + 0.5)) / (half - 1.5);
+            for (let px = 0; px < SPHERE_RES; px++) {
+              const u = (px + 0.5 - half) / (half - 1.5);
+              const idx = (py * SPHERE_RES + px) * 4;
+              const r2 = u * u + v * v;
+              if (r2 > 1.0) {
+                data[idx + 3] = 0;
+                continue;
+              }
+              const w = Math.sqrt(Math.max(0, 1 - r2));
+              const edgeAlpha = r2 > 0.91 ? Math.max(0, Math.min(1, (1 - Math.sqrt(r2)) / 0.045)) : 1;
+
+              const nx = u * cam.right.x + v * cam.up.x + w * cam.view.x;
+              const ny = u * cam.right.y + v * cam.up.y + w * cam.view.y;
+              const nz = u * cam.right.z + v * cam.up.z + w * cam.view.z;
+
+              const ndotl = nx * sunDir.x + ny * sunDir.y + nz * sunDir.z;
+              // 清晰的真实晨昏界线 + 向阳面明亮太阳直射高光（小尺寸球体亦一眼可辨昼夜与直射点）
+              const dayFactor = Math.max(0, Math.min(1, (ndotl + 0.04) / 0.22));
+              const smoothDay = dayFactor * dayFactor * (3 - 2 * dayFactor);
+              const diffuse = Math.max(0, ndotl);
+              const subsolarSpot = Math.pow(diffuse, 2.8);
+
+              const dayR = 244 * 0.46 + sr * 0.54 + diffuse * 24 + subsolarSpot * 68;
+              const dayG = 246 * 0.46 + sg * 0.54 + diffuse * 24 + subsolarSpot * 64;
+              const dayB = 248 * 0.46 + sb * 0.54 + diffuse * 20 + subsolarSpot * 52;
+
+              const nightR = isDark ? 8 + ir * 0.08 : 16 + ir * 0.12;
+              const nightG = isDark ? 11 + ig * 0.08 : 22 + ig * 0.12;
+              const nightB = isDark ? 17 + ib * 0.1 : 31 + ib * 0.15;
+
+              let r = nightR * (1 - smoothDay) + dayR * smoothDay;
+              let g = nightG * (1 - smoothDay) + dayG * smoothDay;
+              let b = nightB * (1 - smoothDay) + dayB * smoothDay;
+
+              // 仅在 3D 背光（如秋分近端）时于边缘轻勾晨昏金边，避免冲淡俯视昼夜反差
+              const rim = Math.pow(1 - w, 2.6);
+              const backLit = Math.max(0, -dot3(sunDir, cam.view));
+              const twilight = Math.exp(-Math.pow((ndotl + 0.01) / 0.16, 2)) * depth3D;
+              const eclipseRim = rim * backLit * depth3D * (0.35 + 0.65 * Math.max(0, ndotl + 0.5));
+              r += twilight * 24 + eclipseRim * 115;
+              g += twilight * 16 + eclipseRim * 84;
+              b += twilight * 8 + eclipseRim * 46;
+
+              // 赤道与北回归线仅在进入三维太阳态时柔和浮现，正圆俯视时保持球面洁净
+              if (lineStrength > 0.01) {
+                const sinLat = nx * AXIS.x + ny * AXIS.y + nz * AXIS.z;
+                if (Math.abs(sinLat) < 0.04) {
+                  const mix = 0.42 * lineStrength;
+                  r = r * (1 - mix) + 255 * mix;
+                  g = g * (1 - mix) + 250 * mix;
+                  b = b * (1 - mix) + 235 * mix;
+                } else if (Math.abs(sinLat - sinTropic) < 0.03) {
+                  const lonPhi = Math.atan2(nx * eq1.x + ny * eq1.y + nz * eq1.z, nx * eq2.x + ny * eq2.y + nz * eq2.z);
+                  if (Math.sin(lonPhi * 12) > 0) {
+                    const mix = 0.3 * lineStrength;
+                    r = r * (1 - mix) + 255 * mix;
+                    g = g * (1 - mix) + 215 * mix;
+                    b = b * (1 - mix) + 150 * mix;
+                  }
+                }
+              }
+
+              data[idx] = Math.max(0, Math.min(255, r));
+              data[idx + 1] = Math.max(0, Math.min(255, g));
+              data[idx + 2] = Math.max(0, Math.min(255, b));
+              data[idx + 3] = Math.round(edgeAlpha * 255);
+            }
+          }
+          sCtx.putImageData(sphereImg, 0, 0);
+        }
+
+        function drawEarth3D(targetCtx, cx, cy, r, sunDir, cam, depth3D) {
+          renderShadedEarthToOffscreen(sunDir, cam, currentSwatch, currentTok.ink, currentIsDark, depth3D);
+
+          // 正圆俯视(depth3D=0)呈原版修长 23.44° 示意地轴；进入 3D(depth3D→1)平滑过渡为严格三维投影地轴
           const axisLen = r * 1.66;
-          const ax = Math.sin(OBLIQUITY) * axisLen;
-          const ay = -Math.cos(OBLIQUITY) * axisLen;
-          ctx.strokeStyle = withAlpha(currentTok.ink, currentIsDark ? 0.7 : 0.58);
-          ctx.lineWidth = 1.2;
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(ex - ax, ey - ay);
-          ctx.lineTo(ex + ax, ey + ay);
-          ctx.stroke();
+          const symX = Math.sin(OBLIQUITY) * axisLen;
+          const symY = -Math.cos(OBLIQUITY) * axisLen;
+          const projX = dot3(AXIS, cam.right) * axisLen;
+          const projY = -dot3(AXIS, cam.up) * axisLen;
+          const blend3D = depth3D * depth3D * (3 - 2 * depth3D);
+          const ax2x = symX * (1 - blend3D) + projX * blend3D;
+          const ax2y = symY * (1 - blend3D) + projY * blend3D;
+          const axisFront = blend3D < 0.35 ? true : dot3(AXIS, cam.view) >= 0;
 
-          // 北极微点
-          ctx.fillStyle = currentTok.seal;
-          ctx.beginPath();
-          ctx.arc(ex + ax, ey + ay, 2.5, 0, Math.PI * 2);
-          ctx.fill();
+          targetCtx.save();
+          targetCtx.lineCap = 'round';
 
-          // 地球球体
-          ctx.beginPath();
-          ctx.arc(ex, ey, r, 0, Math.PI * 2);
-          ctx.clip();
+          // 完整地轴画在球后（两极轴尖干干净净从球缘探出，不横切球面）
+          targetCtx.strokeStyle = withAlpha(currentTok.ink, currentIsDark ? 0.72 : 0.6);
+          targetCtx.lineWidth = 1.2;
+          targetCtx.beginPath();
+          targetCtx.moveTo(cx - ax2x, cy - ax2y);
+          targetCtx.lineTo(cx + ax2x, cy + ax2y);
+          targetCtx.stroke();
 
-          const litX = ex + Math.cos(sunAngle) * r * 0.45;
-          const litY = ey + Math.sin(sunAngle) * r * 0.45;
-          const earthG = ctx.createRadialGradient(litX, litY, r * 0.1, ex, ey, r * 1.15);
-          earthG.addColorStop(0, currentIsDark ? '#D6F0F8' : '#FFFFFF');
-          earthG.addColorStop(0.55, withAlpha(currentSwatch, currentIsDark ? 0.86 : 0.74));
-          earthG.addColorStop(1, withAlpha(currentTok.ink, currentIsDark ? 0.9 : 0.76));
-          ctx.fillStyle = earthG;
-          ctx.fillRect(ex - r, ey - r, r * 2, r * 2);
+          // 逐像素 3D 受光地球球体
+          targetCtx.drawImage(sphereOff, cx - r, cy - r, r * 2, r * 2);
 
-          // 倾斜赤道细线
-          ctx.save();
-          ctx.translate(ex, ey);
-          ctx.rotate(OBLIQUITY);
-          ctx.strokeStyle = withAlpha(currentTok.panelBg, currentIsDark ? 0.38 : 0.58);
-          ctx.lineWidth = 0.9;
-          ctx.beginPath();
-          ctx.moveTo(-r, 0);
-          ctx.lineTo(r, 0);
-          ctx.stroke();
-          ctx.restore();
+          // 正圆俯视(blend3D→0)保留原版柔和倾斜赤道细线，衬托太阳直射点南北变化；进入 3D 后平滑交棒给球面三维赤道/回归线
+          const symEqAlpha = Math.max(0, 1 - blend3D * 1.4);
+          if (symEqAlpha > 0.01) {
+            targetCtx.save();
+            targetCtx.beginPath();
+            targetCtx.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
+            targetCtx.clip();
+            targetCtx.translate(cx, cy);
+            targetCtx.rotate(OBLIQUITY);
+            targetCtx.strokeStyle = withAlpha(currentTok.panelBg, (currentIsDark ? 0.42 : 0.62) * symEqAlpha);
+            targetCtx.lineWidth = 0.95;
+            targetCtx.beginPath();
+            targetCtx.moveTo(-r, 0);
+            targetCtx.lineTo(r, 0);
+            targetCtx.stroke();
+            targetCtx.restore();
+          }
 
-          // 实时背阳夜半球
-          ctx.save();
-          ctx.translate(ex, ey);
-          ctx.rotate(sunAngle + Math.PI);
-          const darkG = ctx.createLinearGradient(-r * 0.15, 0, r * 0.85, 0);
-          darkG.addColorStop(0, 'rgba(10, 14, 20, 0)');
-          darkG.addColorStop(0.35, currentIsDark ? 'rgba(6, 9, 14, 0.78)' : 'rgba(18, 28, 36, 0.58)');
-          darkG.addColorStop(1, currentIsDark ? 'rgba(4, 6, 10, 0.92)' : 'rgba(14, 22, 30, 0.74)');
-          ctx.fillStyle = darkG;
-          ctx.fillRect(-r, -r, r * 2, r * 2);
-          ctx.restore();
+          targetCtx.strokeStyle = withAlpha(currentTok.ink, 0.58);
+          targetCtx.lineWidth = 1.05;
+          targetCtx.beginPath();
+          targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+          targetCtx.stroke();
 
-          ctx.restore();
+          // 进入 3D 且北极朝向镜头时，补绘从北极表面穿出的前段轴尖，保持真实前后穿插
+          if (blend3D > 0.1 && axisFront) {
+            const npX = cx + (ax2x / 1.66) * 0.96;
+            const npY = cy + (ax2y / 1.66) * 0.96;
+            targetCtx.strokeStyle = withAlpha(currentTok.ink, currentIsDark ? 0.85 : 0.72);
+            targetCtx.lineWidth = 1.25;
+            targetCtx.beginPath();
+            targetCtx.moveTo(npX, npY);
+            targetCtx.lineTo(cx + ax2x, cy + ax2y);
+            targetCtx.stroke();
+          }
 
-          ctx.strokeStyle = withAlpha(currentTok.ink, 0.68);
-          ctx.lineWidth = 1.15;
-          ctx.beginPath();
-          ctx.arc(ex, ey, r, 0, Math.PI * 2);
-          ctx.stroke();
+          // 北极朱印微点
+          targetCtx.fillStyle = currentTok.seal;
+          targetCtx.beginPath();
+          targetCtx.arc(cx + ax2x, cy + ax2y, 2.5, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+        }
+
+        function drawSplitProjectedCircle(cam, R, backStyle, frontStyle, width, dash = []) {
+          const steps = 150;
+          const pts = [];
+          for (let i = 0; i <= steps; i++) {
+            const rad = (i / steps) * Math.PI * 2;
+            pts.push(project3D({ x: R * Math.cos(rad), y: 0, z: -R * Math.sin(rad) }, cam));
+          }
+          const drawSide = (targetCtx, wantFront, strokeStyle, lineW) => {
+            targetCtx.save();
+            targetCtx.strokeStyle = strokeStyle;
+            targetCtx.lineWidth = lineW;
+            if (dash.length) targetCtx.setLineDash(dash);
+            let drawing = false;
+            targetCtx.beginPath();
+            for (let i = 0; i < steps; i++) {
+              const a = pts[i];
+              const b = pts[i + 1];
+              const match = wantFront ? (a.z + b.z) * 0.5 >= 0 : (a.z + b.z) * 0.5 < 0;
+              if (match) {
+                if (!drawing) {
+                  targetCtx.moveTo(a.x, a.y);
+                  drawing = true;
+                }
+                targetCtx.lineTo(b.x, b.y);
+              } else {
+                drawing = false;
+              }
+            }
+            targetCtx.stroke();
+            targetCtx.restore();
+          };
+          drawSide(ctxBack, false, backStyle, width * 0.9);
+          drawSide(ctxFront, true, frontStyle, width * 1.12);
+        }
+
+        function drawSunDualMode(t, depth3D) {
+          ctxSun.clearRect(0, 0, SIZE, SIZE);
+          const pulse = 1 + Math.sin(t * 1.6) * 0.032;
+
+          const outerR = (78 - depth3D * 6) * pulse;
+          const corona = ctxSun.createRadialGradient(CX, CY, 16, CX, CY, outerR);
+          const goldCenter = currentIsDark ? 'rgba(255, 212, 112, 0.42)' : 'rgba(248, 186, 68, 0.34)';
+          const goldMid = currentIsDark ? 'rgba(235, 138, 42, 0.16)' : 'rgba(226, 132, 38, 0.14)';
+          corona.addColorStop(
+            0,
+            depth3D > 0.1
+              ? goldCenter
+              : currentIsDark
+                ? 'rgba(255, 214, 118, 0.24)'
+                : withAlpha(currentSwatch, 0.22)
+          );
+          corona.addColorStop(0.5, depth3D > 0.1 ? goldMid : withAlpha(currentTok.seal, currentIsDark ? 0.1 : 0.08));
+          corona.addColorStop(1, 'rgba(255, 190, 80, 0)');
+          ctxSun.fillStyle = corona;
+          ctxSun.beginPath();
+          ctxSun.arc(CX, CY, outerR, 0, Math.PI * 2);
+          ctxSun.fill();
+
+          // 3D 炽金太阳球（与地球中线/地轴同步随 depth3D 浮现）
+          if (depth3D > 0.02) {
+            ctxSun.save();
+            ctxSun.globalAlpha = Math.min(1, depth3D * 1.25);
+            const orbR = 35 - depth3D * 9;
+            const sunSphere = ctxSun.createRadialGradient(
+              CX - orbR * 0.22,
+              CY - orbR * 0.24,
+              orbR * 0.08,
+              CX,
+              CY,
+              orbR
+            );
+            sunSphere.addColorStop(0, '#FFFDF2');
+            sunSphere.addColorStop(0.32, '#FFE07A');
+            sunSphere.addColorStop(0.72, '#E8922A');
+            sunSphere.addColorStop(1, '#B84C14');
+            ctxSun.fillStyle = sunSphere;
+            ctxSun.beginPath();
+            ctxSun.arc(CX, CY, orbR, 0, Math.PI * 2);
+            ctxSun.fill();
+
+            const rimG = ctxSun.createRadialGradient(CX, CY, orbR * 0.86, CX, CY, orbR * 1.24);
+            rimG.addColorStop(0, 'rgba(255, 224, 130, 0.55)');
+            rimG.addColorStop(0.5, 'rgba(240, 146, 48, 0.22)');
+            rimG.addColorStop(1, 'rgba(240, 146, 48, 0)');
+            ctxSun.fillStyle = rimG;
+            ctxSun.beginPath();
+            ctxSun.arc(CX, CY, orbR * 1.24, 0, Math.PI * 2);
+            ctxSun.fill();
+            ctxSun.restore();
+          }
+
+          // 正圆俯视玉核圆盘
+          const jadeAlpha = Math.max(0, 1 - depth3D * 1.45);
+          if (jadeAlpha > 0.01) {
+            ctxSun.save();
+            ctxSun.globalAlpha = jadeAlpha;
+            const sunR = 54 - depth3D * 14;
+            ctxSun.fillStyle = currentTok.panelBg;
+            ctxSun.beginPath();
+            ctxSun.arc(CX, CY, sunR, 0, Math.PI * 2);
+            ctxSun.fill();
+
+            const coreG = ctxSun.createRadialGradient(CX - 12, CY - 14, 5, CX, CY, sunR);
+            coreG.addColorStop(0, currentIsDark ? 'rgba(255, 224, 146, 0.16)' : withAlpha(currentSwatch, 0.14));
+            coreG.addColorStop(1, withAlpha(currentTok.seal, 0.07));
+            ctxSun.fillStyle = coreG;
+            ctxSun.beginPath();
+            ctxSun.arc(CX, CY, sunR, 0, Math.PI * 2);
+            ctxSun.fill();
+
+            ctxSun.strokeStyle = withAlpha(currentTok.seal, currentIsDark ? 0.52 : 0.42);
+            ctxSun.lineWidth = 1.25;
+            ctxSun.beginPath();
+            ctxSun.arc(CX, CY, sunR, 0, Math.PI * 2);
+            ctxSun.stroke();
+            ctxSun.restore();
+          }
+
+          if (dialCoreWrapEl) {
+            dialCoreWrapEl.style.opacity = jadeAlpha.toFixed(3);
+          }
         }
 
         function render(ts) {
           const t = (ts || performance.now()) / 1000;
+
+          let dyaw = targetYaw - curYaw;
+          if (dyaw > 180) dyaw -= 360;
+          if (dyaw < -180) dyaw += 360;
+          curYaw += dyaw * 0.12;
+          curPitch += (targetPitch - curPitch) * 0.12;
+          curBank += (targetBank - curBank) * 0.12;
 
           let delta = targetTermPos - displayTermPos;
           if (delta > 12) delta -= 24;
@@ -1964,91 +3649,111 @@
             displayTermPos = targetTermPos;
           }
 
-          ctx.clearRect(0, 0, SIZE, SIZE);
+          const cam = getCameraBasis(curPitch, curYaw, curBank);
+          const worldE = termToWorldPos(displayTermPos, ORBIT_R);
+          const projE = project3D(worldE, cam);
+          const sunDir = { x: -worldE.x / ORBIT_R, y: 0, z: -worldE.z / ORBIT_R };
+          const depth3D = Math.max(0, Math.min(1, (76 - curPitch) / 50));
 
-          const orbitR = 122;
-          const orbitAngle = termToOrbitAngle(displayTermPos);
-          const ex = CX + Math.cos(orbitAngle) * orbitR;
-          const ey = CY + Math.sin(orbitAngle) * orbitR;
+          svgNodes.forEach((node) => {
+            const { g, hit, halo, dot, label, item, idx, isMajor } = node;
+            const pRing = project3D(termToWorldPos(idx, RING_R), cam);
+            const pLbl = project3D(termToWorldPos(idx, LABEL_R), cam);
+            const wantLayer = pRing.z >= 0 ? 'front' : 'back';
+            if (node.layer !== wantLayer) {
+              node.layer = wantLayer;
+              (wantLayer === 'front' ? dialNodesFrontEl : dialNodesBackEl).appendChild(g);
+            }
 
-          // 1. 公转底轨（超采样平滑虚线圆）
-          ctx.save();
-          ctx.setLineDash([3, 5]);
-          ctx.strokeStyle = withAlpha(currentTok.borderStrong, 0.62);
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.arc(CX, CY, orbitR, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
+            const ly = CY + (pLbl.y - CY) * (1 + depth3D * 0.16);
+            hit.setAttribute('cx', pRing.x.toFixed(1));
+            hit.setAttribute('cy', pRing.y.toFixed(1));
+            halo.setAttribute('cx', pRing.x.toFixed(1));
+            halo.setAttribute('cy', pRing.y.toFixed(1));
+            dot.setAttribute('cx', pRing.x.toFixed(1));
+            dot.setAttribute('cy', pRing.y.toFixed(1));
+            label.setAttribute('x', pLbl.x.toFixed(1));
+            label.setAttribute('y', (ly + 4.5).toFixed(1));
 
-          // 2. 地球逆时针公转渐隐星轨尾迹（从 a1 到 a2 顺时针回溯 75°，每段仅 2°，绝不叠画整圆破坏抗锯齿）
-          ctx.lineCap = 'butt';
+            const isActive = idx === currentSolarIdx;
+            const depthFade = pRing.z < 0 ? 1 - depth3D * 0.44 : 1;
+            dot.setAttribute('r', isActive ? '5.4' : isMajor ? '3.5' : '2.3');
+            dot.setAttribute('fill', isActive ? 'var(--he-ink)' : isMajor ? item.swatch : 'var(--he-border-strong)');
+            halo.setAttribute('opacity', isActive ? '0.4' : '0');
+            label.setAttribute('font-size', isActive ? '14.5' : isMajor ? '13.5' : '12.5');
+            label.setAttribute('font-weight', isActive ? '600' : isMajor ? '500' : '400');
+            label.setAttribute('fill', isActive ? 'var(--he-ink)' : isMajor ? 'var(--he-text)' : 'var(--he-text-secondary)');
+            label.setAttribute('opacity', isActive ? '1' : ((isMajor ? 0.92 : 0.72) * depthFade).toFixed(2));
+          });
+
+          ctxBack.clearRect(0, 0, SIZE, SIZE);
+          ctxFront.clearRect(0, 0, SIZE, SIZE);
+
+          // 1. 严格 Z 分层绘制外节气环与公转底轨
+          drawSplitProjectedCircle(
+            cam,
+            RING_R,
+            withAlpha(currentTok.borderStrong, currentIsDark ? 0.24 : 0.26),
+            withAlpha(currentTok.borderStrong, currentIsDark ? 0.56 : 0.5),
+            1.0
+          );
+          drawSplitProjectedCircle(
+            cam,
+            ORBIT_R,
+            withAlpha(currentTok.borderStrong, currentIsDark ? 0.34 : 0.36),
+            withAlpha(currentTok.borderStrong, currentIsDark ? 0.76 : 0.72),
+            1.15,
+            [3, 5]
+          );
+
+          // 2. 逆时针公转尾迹（按每段中点深度分层）
           for (let s = 0; s < 36; s++) {
             const f1 = s / 36;
             const f2 = (s + 1) / 36;
-            const a1 = orbitAngle + f1 * 1.3;
-            const a2 = orbitAngle + f2 * 1.3;
-            ctx.strokeStyle = withAlpha(currentTok.ink, Math.pow(1 - f1, 1.5) * (currentIsDark ? 0.52 : 0.42));
-            ctx.lineWidth = 2.0 * (1 - f1 * 0.55);
-            ctx.beginPath();
-            ctx.arc(CX, CY, orbitR, a1, a2, false);
-            ctx.stroke();
+            const p1 = project3D(termToWorldPos((displayTermPos - f1 * 4.8 + 24) % 24, ORBIT_R), cam);
+            const p2 = project3D(termToWorldPos((displayTermPos - f2 * 4.8 + 24) % 24, ORBIT_R), cam);
+            const targetCtx = (p1.z + p2.z) * 0.5 >= 0 ? ctxFront : ctxBack;
+            targetCtx.strokeStyle = withAlpha(currentTok.ink, Math.pow(1 - f1, 1.5) * (currentIsDark ? 0.54 : 0.42));
+            targetCtx.lineWidth = 2.0 * (1 - f1 * 0.55);
+            targetCtx.beginPath();
+            targetCtx.moveTo(p1.x, p1.y);
+            targetCtx.lineTo(p2.x, p2.y);
+            targetCtx.stroke();
           }
 
-          // 3. 日地连线与柔和日照光扇
-          const rayG = ctx.createLinearGradient(CX, CY, ex, ey);
-          rayG.addColorStop(0, withAlpha(currentTok.seal, currentIsDark ? 0.36 : 0.24));
-          rayG.addColorStop(1, withAlpha(currentSwatch, 0.03));
-          ctx.fillStyle = rayG;
-          ctx.beginPath();
-          ctx.moveTo(CX, CY);
-          ctx.arc(CX, CY, orbitR, orbitAngle - 0.13, orbitAngle + 0.13);
-          ctx.closePath();
-          ctx.fill();
+          // 3. 柔和三维日照光扇 + 日地直射虚线（清晰呈现太阳照射方向）
+          const earthInFront = projE.z >= 0;
+          const rayCtx = earthInFront ? ctxFront : ctxBack;
+          const fanLeft = project3D(termToWorldPos((displayTermPos - 0.55 + 24) % 24, ORBIT_R), cam);
+          const fanRight = project3D(termToWorldPos((displayTermPos + 0.55) % 24, ORBIT_R), cam);
+          const rayG = rayCtx.createLinearGradient(CX, CY, projE.x, projE.y);
+          rayG.addColorStop(0, withAlpha(currentTok.seal, currentIsDark ? 0.34 : 0.22));
+          rayG.addColorStop(1, withAlpha(currentSwatch, 0.02));
+          rayCtx.fillStyle = rayG;
+          rayCtx.beginPath();
+          rayCtx.moveTo(CX, CY);
+          rayCtx.lineTo(fanLeft.x, fanLeft.y);
+          rayCtx.lineTo(projE.x, projE.y);
+          rayCtx.lineTo(fanRight.x, fanRight.y);
+          rayCtx.closePath();
+          rayCtx.fill();
 
-          ctx.save();
-          ctx.setLineDash([3, 4]);
-          ctx.strokeStyle = withAlpha(currentTok.seal, 0.48);
-          ctx.lineWidth = 1.1;
-          ctx.beginPath();
-          ctx.moveTo(CX, CY);
-          ctx.lineTo(ex, ey);
-          ctx.stroke();
-          ctx.restore();
+          rayCtx.save();
+          rayCtx.setLineDash([3, 4]);
+          rayCtx.strokeStyle = withAlpha(currentTok.seal, 0.52);
+          rayCtx.lineWidth = 1.1;
+          rayCtx.beginPath();
+          rayCtx.moveTo(CX, CY);
+          rayCtx.lineTo(projE.x, projE.y);
+          rayCtx.stroke();
+          rayCtx.restore();
 
-          // 4. 中心温润日轮玉核（文字由上方 DOM 矢量渲染，彻底无锯齿）
-          const sunPulse = 1 + Math.sin(t * 1.6) * 0.035;
-          const sunAura = ctx.createRadialGradient(CX, CY, 42, CX, CY, 84 * sunPulse);
-          sunAura.addColorStop(0, currentIsDark ? 'rgba(255, 214, 118, 0.22)' : withAlpha(currentSwatch, 0.2));
-          sunAura.addColorStop(0.55, withAlpha(currentTok.seal, currentIsDark ? 0.1 : 0.08));
-          sunAura.addColorStop(1, 'rgba(255, 214, 118, 0)');
-          ctx.fillStyle = sunAura;
-          ctx.beginPath();
-          ctx.arc(CX, CY, 84 * sunPulse, 0, Math.PI * 2);
-          ctx.fill();
+          // 4. 中心双态日球（正圆玉核 ↔ 立体炽金太阳）
+          drawSunDualMode(t, depth3D);
 
-          const sunR = 58;
-          ctx.fillStyle = currentTok.panelBg;
-          ctx.beginPath();
-          ctx.arc(CX, CY, sunR, 0, Math.PI * 2);
-          ctx.fill();
-
-          const coreG = ctx.createRadialGradient(CX - 12, CY - 14, 5, CX, CY, sunR);
-          coreG.addColorStop(0, currentIsDark ? 'rgba(255, 224, 146, 0.15)' : withAlpha(currentSwatch, 0.13));
-          coreG.addColorStop(1, withAlpha(currentTok.seal, currentIsDark ? 0.08 : 0.06));
-          ctx.fillStyle = coreG;
-          ctx.beginPath();
-          ctx.arc(CX, CY, sunR, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.strokeStyle = withAlpha(currentTok.seal, currentIsDark ? 0.52 : 0.42);
-          ctx.lineWidth = 1.25;
-          ctx.beginPath();
-          ctx.arc(CX, CY, sunR, 0, Math.PI * 2);
-          ctx.stroke();
-
-          // 5. 公转地球（含固定 23.44° 右倾地轴与实时昼夜半球）
-          drawEarth(ex, ey, 12.5);
+          // 5. 地球按严格 zCam 绘于太阳后或太阳前（中线与地轴随三维太阳同步显现）
+          const earthR = 12.8 * projE.scale;
+          drawEarth3D(earthInFront ? ctxFront : ctxBack, projE.x, projE.y, earthR, sunDir, cam, depth3D);
 
           if (!document.hidden) {
             dialRaf = requestAnimationFrame(render);
@@ -2073,6 +3778,7 @@
         });
 
         return {
+          wasDragged: () => suppressNextClick,
           update({ title, sub, compact, solarIdx, progressOverride, state, activePalette }) {
             currentSolarIdx = solarIdx;
             currentSwatch = activePalette.swatch;
@@ -2092,17 +3798,6 @@
             const cleanSub = (sub || '').includes('·') ? sub.split('·')[0].trim() : (sub || '').trim();
             dialCoreSubEl.textContent = cleanSub.slice(0, 6);
 
-            svgNodes.forEach(({ halo, dot, label, item, isMajor }, i) => {
-              const isActive = i === solarIdx;
-              dot.setAttribute('r', isActive ? '5.4' : isMajor ? '3.5' : '2.3');
-              dot.setAttribute('fill', isActive ? 'var(--he-ink)' : isMajor ? item.swatch : 'var(--he-border-strong)');
-              halo.setAttribute('opacity', isActive ? '0.4' : '0');
-              label.setAttribute('font-size', isActive ? '14.5' : isMajor ? '13.5' : '12.5');
-              label.setAttribute('font-weight', isActive ? '600' : isMajor ? '500' : '400');
-              label.setAttribute('fill', isActive ? 'var(--he-ink)' : isMajor ? 'var(--he-text)' : 'var(--he-text-secondary)');
-              label.setAttribute('opacity', isActive ? '1' : isMajor ? '0.92' : '0.72');
-            });
-
             if (progressOverride !== null) {
               targetTermPos = (((progressOverride % 1) + 1) % 1) * 24;
               displayTermPos = targetTermPos;
@@ -2119,7 +3814,56 @@
         };
       })();
 
-      // === 构建 1 + 8 传统竖式色笺（R5：缩短月白副题避免截断并补 title） ===
+      // 生成「三圆一方印」四轨色珠 HTML（本色/填色/墨字圆珠 + 印泥微方印，随昼夜自动校准）
+      function quadBeadsHtml(item, isDark) {
+        if (item.dynamic) {
+          return `
+            <span class="quad-beads" aria-hidden="true">
+              <span class="quad-bead" style="background:#E9C358" title="春 · 迎春黄"></span>
+              <span class="quad-bead" style="background:#5A9AA8" title="夏 · 碧落青"></span>
+              <span class="quad-bead" style="background:#C95B4A" title="秋 · 丹枫红"></span>
+              <span class="quad-bead" style="background:#3F6288" title="冬 · 墨群青"></span>
+            </span>`;
+        }
+        const resolved = resolvePaletteConfig(item.id, { isDark });
+        const sw = item.id === 'ink' ? resolved.lightSwatch || '#EAECE9' : resolved.swatch;
+        const fill = resolved.fill || resolved.primaryColor;
+        const ink = resolved.ink || resolved.accentColor;
+        const seal = resolved.seal;
+        return `
+          <span class="quad-beads" data-quad-palette="${item.id}" aria-hidden="true">
+            <span class="quad-bead" data-q="swatch" style="background:${sw}" title="本色 ${toHex(sw).toUpperCase()}"></span>
+            <span class="quad-bead" data-q="fill" style="background:${fill}" title="填色 ${toHex(fill).toUpperCase()}"></span>
+            <span class="quad-bead" data-q="ink" style="background:${ink}" title="墨字 ${toHex(ink).toUpperCase()}"></span>
+            <span class="quad-bead is-seal" data-q="seal" style="background:${seal}" title="印泥 ${toHex(seal).toUpperCase()}"></span>
+          </span>`;
+      }
+
+      function syncQuadCardColors(isDark) {
+        for (const band of document.querySelectorAll('[data-quad-palette]')) {
+          const id = band.getAttribute('data-quad-palette');
+          const resolved = resolvePaletteConfig(id, { isDark });
+          const fillEl = band.querySelector('[data-q="fill"]');
+          const inkEl = band.querySelector('[data-q="ink"]');
+          const sealEl = band.querySelector('[data-q="seal"]');
+          if (fillEl) {
+            fillEl.style.background = resolved.fill || resolved.primaryColor;
+            fillEl.title = `填色 ${toHex(resolved.fill || resolved.primaryColor).toUpperCase()}`;
+          }
+          if (inkEl) {
+            inkEl.style.background = resolved.ink || resolved.accentColor;
+            inkEl.title = `墨字 ${toHex(resolved.ink || resolved.accentColor).toUpperCase()}`;
+          }
+          if (sealEl) {
+            sealEl.style.background = resolved.seal;
+            sealEl.title = `印泥 ${toHex(resolved.seal).toUpperCase()}`;
+          }
+        }
+      }
+
+      const initialDark = manager.getState().isDark;
+
+      // === 构建 1 + 8 传统色笺（纯净主色画幅 + 三圆一方印） ===
       for (const item of BUILTIN_PALETTES) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2129,13 +3873,13 @@
         const fullNote = item.dynamic ? '随二十四气' : item.note || '';
         const shortNote = item.id === 'ink' ? '白宣落墨' : fullNote;
         btn.title = `${item.name} · ${fullNote}`;
-        const sealDotHtml = item.seal
-          ? `<span class="slip-seal-dot" style="background:${item.seal}" aria-hidden="true"></span>`
-          : '';
         btn.innerHTML = `
-          <div class="slip-swatch" style="background:${item.swatch}">${sealDotHtml}</div>
+          <span class="card-swatch-head slip-swatch-head" style="background:${item.swatch}" aria-hidden="true"></span>
           <div class="slip-body">
-            <span class="slip-name serif">${item.name}</span>
+            <div class="slip-head-row">
+              <span class="slip-name serif">${item.name}</span>
+              ${quadBeadsHtml(item, initialDark)}
+            </div>
             <span class="slip-sub">${shortNote}</span>
           </div>
         `;
@@ -2153,18 +3897,10 @@
         staticPalettesEl.appendChild(btn);
       }
 
-      // === 构建四季 24 节气书签卷 ===
+      // === 构建四季 24 节气分册书签（纯净主色画幅 + 底栏物候与三圆一方印） ===
       for (const group of SOLAR_PALETTES_BY_SEASON) {
-        const panel = document.createElement('div');
-        panel.className = 'season-panel';
-        panel.innerHTML = `
-          <div class="season-panel-head">
-            <span class="season-panel-title serif">${group.season} · 六气</span>
-            <span class="season-panel-sub serif">${SEASON_POEMS[group.season]}</span>
-          </div>
-          <div class="bookmark-grid"></div>
-        `;
-        const grid = panel.querySelector('.bookmark-grid');
+        const grid = document.querySelector(`[data-season-grid="${group.season}"]`);
+        if (!grid) continue;
         for (const item of group.items) {
           const idx = SOLAR_PALETTES.findIndex((s) => s.id === item.id);
           const btn = document.createElement('button');
@@ -2175,14 +3911,16 @@
           const hasScene = Boolean(resolveAtmosphereScene(item.id));
           btn.title = `${item.name} · ${item.phenology}${hasScene ? ' · 含天象微景' : ''}`;
           btn.innerHTML = `
-            <span class="bm-stripe" style="background:${item.swatch}"></span>
+            <span class="card-swatch-head bm-swatch-head" style="background:${item.swatch}" aria-hidden="true"></span>
             <span class="bm-body">
               <span class="bm-top">
                 <span class="bm-term serif">${item.term}</span>
-                <span class="bm-seal" style="background:${item.seal}" aria-hidden="true"></span>
+                <span class="bm-color">${item.name.split('·')[1] || item.name}</span>
               </span>
-              <span class="bm-color">${item.name.split('·')[1] || item.name}</span>
-              <span class="bm-phenology serif">${item.phenology}</span>
+              <span class="bm-foot">
+                <span class="bm-phenology serif">${item.phenology}</span>
+                ${quadBeadsHtml(item, initialDark)}
+              </span>
             </span>
           `;
           btn.addEventListener('click', () => {
@@ -2199,7 +3937,38 @@
           });
           grid.appendChild(btn);
         }
-        seasonPalettesEl.appendChild(panel);
+      }
+
+      // 构建四大传统节令大卡（岁时分册，纯净主色画幅 + 三圆一方印）
+      for (const item of FESTIVAL_PALETTES) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'festival-card';
+        card.setAttribute('data-palette-pick', item.id);
+        card.setAttribute('aria-current', 'false');
+        card.title = `${item.name} · ${item.note}`;
+        card.innerHTML = `
+          <span class="card-swatch-head festival-swatch-head" style="background:${item.swatch}" aria-hidden="true"></span>
+          <div class="festival-body">
+            <div class="festival-head-row">
+              <span class="festival-name serif">${item.name}</span>
+              ${quadBeadsHtml(item, initialDark)}
+            </div>
+            <span class="festival-note">${item.note}</span>
+          </div>
+        `;
+        card.addEventListener('click', () => {
+          pauseTour();
+          manager.setPalette(item.id);
+          announce(`已切换为 ${item.name}`);
+        });
+        card.addEventListener('mouseenter', () => {
+          if (!tourRunning) manager.setPreview(item.id);
+        });
+        card.addEventListener('mouseleave', () => {
+          if (!tourRunning) manager.clearPreview();
+        });
+        festivalCardsEl.appendChild(card);
       }
 
       // 传统节令 + 真正的隐藏彩蛋（连叩书眉「合」印三下解锁两款秘色）
@@ -2248,19 +4017,9 @@
       function renderSpecialStrip({ justUnlocked = false } = {}) {
         specialPalettesEl.innerHTML = '';
 
-        const festLabel = document.createElement('span');
-        festLabel.className = 'easter-label serif';
-        festLabel.textContent = '传统节令：';
-        specialPalettesEl.appendChild(festLabel);
-
-        for (const item of FESTIVAL_PALETTES) {
-          specialPalettesEl.appendChild(createSpecialChip(item));
-        }
-
         if (easterUnlocked) {
           const secretLabel = document.createElement('span');
           secretLabel.className = 'easter-label serif';
-          secretLabel.style.marginLeft = '6px';
           secretLabel.textContent = '秘色彩蛋：';
           specialPalettesEl.appendChild(secretLabel);
 
@@ -2292,6 +4051,11 @@
             }
           }
         } else {
+          const hintLabel = document.createElement('span');
+          hintLabel.className = 'easter-label serif';
+          hintLabel.textContent = '隐藏秘色：';
+          specialPalettesEl.appendChild(hintLabel);
+
           const hintBtn = document.createElement('button');
           hintBtn.type = 'button';
           hintBtn.className = 'easter-hint-btn serif';
@@ -2476,7 +4240,7 @@
         heroNoteEl.textContent = resolvePaletteProse(activePalette);
         atmosphere.setEnabled(state.motion !== 'off');
         atmosphere.setScene(activePalette, state.isDark);
-        specimenTerm1El.textContent = activePalette.solarTerm || activePalette.name;
+        specimenTerm1El.textContent = activePalette.solarTerm || shortTitle;
         const activeTone = activePalette.tone || state.tone || 'neutral';
         for (const card of document.querySelectorAll('.craft-specimen[data-he-texture="paper"], .craft-specimen[data-he-texture="porcelain"]')) {
           card.setAttribute('data-he-tone', activeTone);
@@ -2487,6 +4251,8 @@
         const inkHex = toHex(activePalette.ink || activePalette.accentColor);
         const sealVal = state.tokens['--he-seal'] || activePalette.seal;
         const sealHex = toHex(sealVal);
+        const proseText = resolvePaletteProse(activePalette);
+        const displayName = activePalette.name.replace('·', ' · ');
 
         swSwatchEl.style.background = activePalette.swatch;
         swPrimaryEl.style.background = activePalette.fill || activePalette.primaryColor;
@@ -2497,7 +4263,43 @@
         hexInkEl.textContent = inkHex.toUpperCase();
         hexSealEl.textContent = sealHex.toUpperCase();
 
+        // 同步卷二左栏色笺展台
         const solarIdx = SOLAR_PALETTES.findIndex((s) => s.term === activePalette.solarTerm);
+        const chopChar = activePalette.season || shortTitle.slice(0, 1) || '合';
+        wbWatermarkEl.textContent = shortTitle;
+        wbHeroHexEl.textContent = swHex.toUpperCase();
+        wbChopEl.textContent = chopChar;
+        wbNameEl.textContent = displayName;
+        wbProseEl.textContent = proseText;
+        wbModeTexEl.textContent = `${modeLabel} · ${texLabel}`;
+        wbSwSwatchEl.style.background = activePalette.swatch;
+        wbSwPrimaryEl.style.background = activePalette.fill || activePalette.primaryColor;
+        wbSwInkEl.style.background = activePalette.ink || activePalette.accentColor;
+        wbSwSealEl.style.background = sealVal;
+        wbHexSwatchEl.textContent = swHex.toUpperCase();
+        wbHexPrimaryEl.textContent = fillHex.toUpperCase();
+        wbHexInkEl.textContent = inkHex.toUpperCase();
+        wbHexSealEl.textContent = sealHex.toUpperCase();
+        wbBadgeSealEl.textContent = sealText;
+
+        const pctRatio =
+          progressOverride !== null
+            ? Math.max(0.04, Math.min(1, progressOverride))
+            : solarIdx >= 0
+              ? (solarIdx + 1) / 24
+              : 1;
+        wbProgressFillEl.style.width = `${Math.round(pctRatio * 100)}%`;
+        wbProgressLabelEl.textContent =
+          solarIdx >= 0 ? `四时流转 · 第${CN_NUMS[solarIdx]}气` : `定格雅色 · ${shortTitle}`;
+
+        // 同步移动端 52px 吸顶实时条
+        mobD1El.style.background = activePalette.swatch;
+        mobD2El.style.background = activePalette.fill || activePalette.primaryColor;
+        mobD3El.style.background = activePalette.ink || activePalette.accentColor;
+        mobD4El.style.background = sealVal;
+        mobNameEl.textContent = displayName;
+        mobSealBadgeEl.textContent = sealText;
+
         orbitDial.update({
           title: shortTitle,
           sub: activePalette.phenology || activePalette.note || '',
@@ -2549,38 +4351,89 @@
         rafId = requestAnimationFrame(renderTourFrame);
       }
 
-      function startTour() {
+      let dialHintTimer = 0;
+
+      function syncTourBtnLabels(label, { flash = false } = {}) {
+        btnTourToggle.textContent = label;
+        wbBtnTour.textContent = label;
+        mobBtnTour.textContent = label;
+        if (dialCoreBtnEl) {
+          dialCoreBtnEl.title = label === '定格' ? '点击定格当前节气' : '点击开启四时流转';
+          dialCoreBtnEl.setAttribute('aria-pressed', String(label === '定格'));
+        }
+        if (flash && dialCoreHintEl) {
+          dialCoreHintEl.textContent = label === '定格' ? '流转' : '定格';
+          dialCoreHintEl.classList.add('is-flashing');
+          clearTimeout(dialHintTimer);
+          dialHintTimer = setTimeout(() => {
+            dialCoreHintEl.classList.remove('is-flashing');
+          }, 1100);
+        }
+      }
+
+      function startTour({ flash = false } = {}) {
         if (tourRunning) return;
         tourRunning = true;
         document.body.classList.add('is-touring');
         lastFrameTs = 0;
-        btnTourToggle.textContent = '定格';
+        syncTourBtnLabels('定格', { flash });
         applyTourFrame(tourElapsed);
         rafId = requestAnimationFrame(renderTourFrame);
       }
 
-      function pauseTour({ clearTransient = true } = {}) {
+      function pauseTour({ clearTransient = true, flash = false } = {}) {
         if (rafId) {
           cancelAnimationFrame(rafId);
           rafId = 0;
         }
         tourRunning = false;
         document.body.classList.remove('is-touring');
-        btnTourToggle.textContent = '流转';
+        syncTourBtnLabels('流转', { flash });
         if (clearTransient) {
           manager.clearTransientPalette();
         }
       }
 
-      btnTourToggle.addEventListener('click', () => {
-        if (tourRunning) pauseTour();
-        else startTour();
-      });
+      const handleToggleTour = () => {
+        if (tourRunning) pauseTour({ flash: true });
+        else startTour({ flash: true });
+      };
 
-      btnToday.addEventListener('click', () => {
+      const handleResetToday = () => {
         pauseTour();
         manager.setPalette('auto');
         announce(`已回到今日节气 ${manager.getState().activePalette.name}`);
+      };
+
+      btnTourToggle.addEventListener('click', handleToggleTour);
+      wbBtnTour.addEventListener('click', handleToggleTour);
+      mobBtnTour.addEventListener('click', handleToggleTour);
+      dialCoreBtnEl?.addEventListener('click', (e) => {
+        if (orbitDial.wasDragged()) return;
+        e.stopPropagation();
+        handleToggleTour();
+      });
+
+      btnToday.addEventListener('click', handleResetToday);
+      wbBtnToday.addEventListener('click', handleResetToday);
+
+      // 点击色笺展台四轨色块可直接复制对应 HEX
+      for (const swBtn of document.querySelectorAll('[data-copy-hex]')) {
+        swBtn.addEventListener('click', async () => {
+          const hexEl = document.getElementById(swBtn.getAttribute('data-copy-hex'));
+          const hex = hexEl?.textContent?.trim();
+          if (!hex) return;
+          try {
+            await navigator.clipboard.writeText(hex);
+            showSealToast(`已复制色值 ${hex}`, 1800);
+          } catch {
+            showSealToast(`色值 ${hex}`, 1800);
+          }
+        });
+      }
+
+      mobBarJumpBtn.addEventListener('click', () => {
+        document.getElementById('live-workbench')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       for (const btn of document.querySelectorAll('#speed-switch [data-duration]')) {
@@ -2600,7 +4453,13 @@
         pauseTour({ clearTransient: false });
       });
 
+      let lastQuadDark = initialDark;
+
       function syncStaticUI(state) {
+        if (state.isDark !== lastQuadDark) {
+          lastQuadDark = state.isDark;
+          syncQuadCardColors(state.isDark);
+        }
         for (const btn of document.querySelectorAll('#nav-mode-switch [data-he-set-mode]')) {
           const active = btn.getAttribute('data-he-set-mode') === state.mode;
           btn.classList.toggle('active', active);
@@ -2796,20 +4655,500 @@ export const theme = createThemeStore(manager);`,
 
       renderCodeTab('css');
 
-      // S3：若用户已主动保存过具体配色（非 auto），刷新后停在已保存配色，不自动覆盖
+      // 默认自动从「今日节气」起流转（仅系统开启减少动态时静置）
       const prefersReduced =
         typeof window.matchMedia === 'function' &&
         window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let storedPalette = null;
-      try {
-        storedPalette = localStorage.getItem('he-palette');
-      } catch {}
-      const hasLockedSavedPalette = Boolean(storedPalette && storedPalette !== 'auto');
+      const todaySolarIdx = SOLAR_PALETTES.findIndex((s) => s.term === manager.getState().solarTerm);
+      if (todaySolarIdx >= 0) {
+        syncProgressIndicator(todaySolarIdx / 24);
+      }
 
-      if (!prefersReduced && !hasLockedSavedPalette) {
+      if (!prefersReduced) {
         startTour();
       } else {
-        btnTourToggle.textContent = '流转';
+        syncTourBtnLabels('流转');
+      }
+
+      // === 滚动画卷引擎（Scrollytelling：山水视差 + 首屏景深离场 + 卷一方案 A 画卷横滑 + 四幕柔现 + 右缘幕标 + 移动端吸顶试色条） ===
+      const actIds = ['act-hero', 'textures', 'palettes', 'usage'];
+      const actEls = actIds.map((id) => document.getElementById(id)).filter(Boolean);
+      const actDotEls = Array.from(document.querySelectorAll('.act-rail [data-act-target]'));
+      const heroActEl = document.getElementById('act-hero');
+      const texturesStageEl = document.getElementById('textures');
+      const textureCardsEl = document.getElementById('texture-cards');
+      const tourStepPillEls = Array.from(document.querySelectorAll('#texture-tour-steps [data-stage-idx]'));
+      const tourFillEl = document.getElementById('texture-tour-fill');
+      const tourCaptionEl = document.getElementById('texture-tour-caption');
+
+      const TEXTURE_CYCLE = ['paper', 'porcelain', 'seal'];
+      const TEXTURE_NAMES = { paper: '宣笺', porcelain: '瓷釉', seal: '墨印' };
+      const TEXTURE_CAPTIONS = {
+        paper: '宣笺 · 哑光宣纸纤维肌理与温润圆角，久视护目',
+        porcelain: '瓷釉 · 半透毛玻璃釉面、顶边亮釉高光与随色浮影',
+        seal: '墨印 · 纯灰零染色、2px 实墨边框、雕版落印硬影与顶丝点睛',
+      };
+
+      const cardByTex = {};
+      for (const tex of TEXTURE_CYCLE) {
+        const el = textureCardsEl?.querySelector(`[data-pick-texture="${tex}"]`);
+        if (el) cardByTex[tex] = el;
+      }
+
+      let baseTexture = manager.getState().texture || 'paper';
+      let lastObservedTexture = baseTexture;
+      let stageOrder = getTextureTourOrder(baseTexture);
+      let inScrollTextureSync = false;
+      let wasInTextureStage = false;
+      let scrollTexturePausedByUser = false;
+      let railTargetP = 0;
+      let railSmoothP = 0;
+      let railRawP = 0;
+      let railRafId = 0;
+
+      function getTextureTourOrder(base) {
+        const i0 = Math.max(0, TEXTURE_CYCLE.indexOf(base));
+        return [
+          TEXTURE_CYCLE[i0],
+          TEXTURE_CYCLE[(i0 + 1) % 3],
+          TEXTURE_CYCLE[(i0 + 2) % 3],
+        ];
+      }
+
+      function easeInOutQuad(t) {
+        const x = Math.max(0, Math.min(1, t));
+        return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2;
+      }
+
+      function renderTextureStageLabels() {
+        tourStepPillEls.forEach((pill, i) => {
+          const txt = pill.querySelector('.step-txt');
+          if (txt && stageOrder[i]) {
+            txt.textContent = TEXTURE_NAMES[stageOrder[i]];
+          }
+        });
+      }
+
+      function setTransientTexture(tex) {
+        if (manager.getState().texture === tex) return;
+        inScrollTextureSync = true;
+        try {
+          manager.setTexture(tex, { persist: false });
+          lastObservedTexture = tex;
+        } finally {
+          inScrollTextureSync = false;
+        }
+      }
+
+      function clearRailInlineStyles() {
+        if (!textureCardsEl) return;
+        textureCardsEl.classList.remove('is-rail-mode');
+        for (const tex of TEXTURE_CYCLE) {
+          const card = cardByTex[tex];
+          if (!card) continue;
+          card.style.transform = '';
+          card.style.opacity = '';
+          card.style.zIndex = '';
+          card.classList.remove('is-focus');
+        }
+      }
+
+      renderTextureStageLabels();
+
+      manager.subscribe((state) => {
+        if (inScrollTextureSync) return;
+        if (state.texture !== lastObservedTexture) {
+          lastObservedTexture = state.texture;
+          baseTexture = state.texture;
+          // 在舞台内手动点选卡片时，保持当前三卡位置不动避免跳位，离开舞台再重排下次巡览起点
+          if (wasInTextureStage) {
+            scrollTexturePausedByUser = true;
+          } else {
+            stageOrder = getTextureTourOrder(baseTexture);
+            renderTextureStageLabels();
+          }
+        }
+      });
+
+      for (const pill of tourStepPillEls) {
+        pill.addEventListener('click', () => {
+          if (!texturesStageEl) return;
+          const idx = Number(pill.getAttribute('data-stage-idx')) || 0;
+          const rect = texturesStageEl.getBoundingClientRect();
+          const navOffset = 60;
+          const pinHeight = Math.max(320, window.innerHeight - navOffset);
+          const travel = Math.max(0, rect.height - pinHeight);
+          if (travel <= 120) return;
+          scrollTexturePausedByUser = false;
+          const absTop = (window.scrollY || window.pageYOffset || 0) + rect.top;
+          const ratios = [0.08, 0.40, 0.70];
+          window.scrollTo({ top: absTop - navOffset + travel * (ratios[idx] ?? 0.08), behavior: 'smooth' });
+        });
+      }
+
+      for (const dot of actDotEls) {
+        dot.addEventListener('click', () => {
+          const targetId = dot.getAttribute('data-act-target');
+          if (targetId === 'act-hero') {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            return;
+          }
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      }
+
+      function renderTextureRailFrame() {
+        railRafId = 0;
+        if (!texturesStageEl || !textureCardsEl) return;
+
+        const rect = texturesStageEl.getBoundingClientRect();
+        const navOffset = 60;
+        const pinHeight = Math.max(320, window.innerHeight - navOffset);
+        const travel = rect.height - pinHeight;
+        const canPin = !prefersReduced && window.innerWidth > 900 && travel > 120;
+
+        if (!canPin) {
+          clearRailInlineStyles();
+          if (wasInTextureStage) {
+            wasInTextureStage = false;
+            scrollTexturePausedByUser = false;
+            setTransientTexture(baseTexture);
+          }
+          return;
+        }
+
+        // rAF 阻尼平滑追踪滚轮目标进度
+        railSmoothP += (railTargetP - railSmoothP) * 0.14;
+        if (Math.abs(railTargetP - railSmoothP) < 0.0005) {
+          railSmoothP = railTargetP;
+        }
+
+        textureCardsEl.classList.add('is-rail-mode');
+        const p = railSmoothP;
+        const inStage = railRawP > 0.002 && railRawP < 0.998;
+
+        if (tourFillEl) {
+          tourFillEl.style.width = `${(p * 100).toFixed(1)}%`;
+        }
+
+        // 0.00-0.16 停第0境，0.16-0.34 滑向第1境，0.34-0.46 停第1境，0.46-0.64 滑向第2境，0.64-0.76 停第2境，0.76-1.00 收拢三卡并归原境
+        let focus = 0;
+        let gather = 0;
+        if (p < 0.16) focus = 0;
+        else if (p < 0.34) focus = easeInOutQuad((p - 0.16) / 0.18);
+        else if (p < 0.46) focus = 1;
+        else if (p < 0.64) focus = 1 + easeInOutQuad((p - 0.46) / 0.18);
+        else if (p < 0.76) focus = 2;
+        else {
+          focus = 2;
+          gather = easeInOutQuad((p - 0.76) / 0.24);
+        }
+
+        const isReturn = p >= 0.78;
+        const activeIdx = Math.round(focus);
+
+        if (inStage) {
+          wasInTextureStage = true;
+          tourStepPillEls.forEach((pill, i) => {
+            pill.classList.toggle('active', !isReturn && i === activeIdx);
+          });
+          if (!scrollTexturePausedByUser) {
+            const targetTex = isReturn ? baseTexture : stageOrder[activeIdx];
+            setTransientTexture(targetTex);
+          }
+          if (tourCaptionEl) {
+            tourCaptionEl.textContent = isReturn
+              ? '选择你倾心的材质'
+              : TEXTURE_CAPTIONS[stageOrder[activeIdx]];
+          }
+        } else {
+          tourStepPillEls.forEach((pill) => pill.classList.remove('active'));
+          if (tourCaptionEl) {
+            tourCaptionEl.textContent =
+              railRawP <= 0.002 ? '向下轻滚，依次体察三境质感流转' : '选择你倾心的材质';
+          }
+          if (wasInTextureStage) {
+            wasInTextureStage = false;
+            scrollTexturePausedByUser = false;
+            setTransientTexture(baseTexture);
+            // 仅在彻底向上滚回首屏之前重排下次巡览起点，向下滚入卷二后保持末段三卡整齐形态
+            if (railRawP <= 0.002) {
+              stageOrder = getTextureTourOrder(baseTexture);
+              renderTextureStageLabels();
+            }
+          }
+        }
+
+        const vpW = textureCardsEl.clientWidth || 1200;
+        const cardW = Math.min(404, (vpW - 44) / 3);
+        const stepTour = cardW + 42;
+        const stepRest = cardW + 22;
+
+        stageOrder.forEach((tex, i) => {
+          const card = cardByTex[tex];
+          if (!card) return;
+          const dTour = i - focus;
+          const xTour = dTour * stepTour;
+          const yTour = Math.abs(dTour) * 18;
+          const sTour = 1.05 - Math.min(1.45, Math.abs(dTour)) * 0.14;
+          const oTour = 1 - Math.min(1.35, Math.abs(dTour)) * 0.42;
+
+          // 收拢三卡并排（可自由点击挑选材质）
+          const restSlot = TEXTURE_CYCLE.indexOf(tex);
+          const xRest = (restSlot - 1) * stepRest;
+          const yRest = 0;
+          const sRest = 1;
+          const oRest = 1;
+
+          const x = xTour * (1 - gather) + xRest * gather;
+          const y = yTour * (1 - gather) + yRest * gather;
+          const s = sTour * (1 - gather) + sRest * gather;
+          const o = oTour * (1 - gather) + oRest * gather;
+
+          card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${s.toFixed(4)})`;
+          card.style.opacity = o.toFixed(3);
+          card.style.zIndex = String(gather > 0.65 ? 5 : Math.round(20 - Math.abs(dTour) * 5));
+          card.classList.toggle('is-focus', inStage && !isReturn && i === activeIdx);
+        });
+
+        if (Math.abs(railTargetP - railSmoothP) >= 0.0005) {
+          railRafId = requestAnimationFrame(renderTextureRailFrame);
+        }
+      }
+
+      function updateTextureStickyStage() {
+        if (!texturesStageEl) return;
+        const rect = texturesStageEl.getBoundingClientRect();
+        const navOffset = 60;
+        const pinHeight = Math.max(320, window.innerHeight - navOffset);
+        const travel = rect.height - pinHeight;
+        railRawP = travel > 0 ? (navOffset - rect.top) / travel : 0;
+        railTargetP = Math.max(0, Math.min(1, railRawP));
+        if (!railRafId) {
+          railRafId = requestAnimationFrame(renderTextureRailFrame);
+        }
+      }
+
+      // === 卷二：六册横向翻卷引擎（与卷一同源 rAF 阻尼；窄屏 / 减少动态自动降级为点击切册） ===
+      const palettesStageEl = document.getElementById('palettes');
+      const folioPagesWrapEl = document.getElementById('folio-pages');
+      const folioPageEls = Array.from(document.querySelectorAll('#folio-pages .folio-page'));
+      const paletteStepPillEls = Array.from(document.querySelectorAll('#palette-tour-steps [data-folio-target]'));
+      const paletteFillEl = document.getElementById('palette-tour-fill');
+      const paletteCaptionEl = document.getElementById('palette-tour-caption');
+
+      const FOLIO_CAPTIONS = [
+        '传统九色 · 四时流转与七彩、阴阳水墨（点选即刻换肤）',
+        '春 · 六气 · 东风解冻 · 桃李初芳',
+        '夏 · 六气 · 长昼晴明 · 碧水微萤',
+        '秋 · 六气 · 凉风清肃 · 丹枫桂香',
+        '冬 · 六气 · 素雪寒松 · 一阳初生',
+        '岁时节令 · 四大传统佳节与隐藏秘色彩蛋',
+      ];
+
+      let activeFolioTab = 0;
+      let palTargetP = 0;
+      let palSmoothP = 0;
+      let palRafId = 0;
+
+      function mapProgressToFolioFocus(p) {
+        const intervals = Math.max(1, folioPageEls.length - 1);
+        const clamped = Math.max(0, Math.min(1, p));
+        if (clamped >= 1) return intervals;
+        const u = clamped * intervals;
+        const k = Math.min(intervals - 1, Math.floor(u));
+        const local = u - k;
+        if (local <= 0.26) return k;
+        if (local >= 0.74) return k + 1;
+        return k + easeInOutQuad((local - 0.26) / 0.48);
+      }
+
+      function applyFolioTabMode(idx) {
+        activeFolioTab = Math.max(0, Math.min(folioPageEls.length - 1, idx));
+        if (!folioPagesWrapEl) return;
+        folioPagesWrapEl.classList.remove('is-folio-rail');
+        folioPageEls.forEach((page, i) => {
+          page.style.transform = '';
+          page.style.opacity = '';
+          page.style.pointerEvents = '';
+          page.classList.toggle('is-tab-active', i === activeFolioTab);
+        });
+        paletteStepPillEls.forEach((pill, i) => {
+          pill.classList.toggle('active', i === activeFolioTab);
+        });
+        if (paletteCaptionEl) {
+          paletteCaptionEl.textContent = FOLIO_CAPTIONS[activeFolioTab] || '';
+        }
+      }
+
+      function renderPaletteFolioFrame() {
+        palRafId = 0;
+        if (!palettesStageEl || !folioPagesWrapEl) return;
+
+        const rect = palettesStageEl.getBoundingClientRect();
+        const navOffset = 60;
+        const pinHeight = Math.max(320, window.innerHeight - navOffset);
+        const travel = rect.height - pinHeight;
+        const canPin = !prefersReduced && window.innerWidth > 1040 && travel > 120;
+
+        if (!canPin) {
+          applyFolioTabMode(activeFolioTab);
+          return;
+        }
+
+        palSmoothP += (palTargetP - palSmoothP) * 0.14;
+        if (Math.abs(palTargetP - palSmoothP) < 0.0005) {
+          palSmoothP = palTargetP;
+        }
+
+        folioPagesWrapEl.classList.add('is-folio-rail');
+        const p = palSmoothP;
+        const focus = mapProgressToFolioFocus(p);
+        const activeIdx = Math.round(focus);
+        activeFolioTab = activeIdx;
+
+        if (paletteFillEl) {
+          paletteFillEl.style.width = `${(p * 100).toFixed(1)}%`;
+        }
+
+        paletteStepPillEls.forEach((pill, i) => {
+          pill.classList.toggle('active', i === activeIdx);
+        });
+
+        if (paletteCaptionEl) {
+          paletteCaptionEl.textContent = FOLIO_CAPTIONS[activeIdx] || '';
+        }
+
+        folioPageEls.forEach((page, i) => {
+          const d = i - focus;
+          const absD = Math.abs(d);
+          const tx = d * 104;
+          const sc = 1 - Math.min(1, absD) * 0.045;
+          const op = Math.max(0, 1 - absD * 1.22);
+          page.style.transform = `translate3d(${tx.toFixed(2)}%, 0, 0) scale(${sc.toFixed(4)})`;
+          page.style.opacity = op.toFixed(3);
+          page.style.pointerEvents = absD < 0.45 ? 'auto' : 'none';
+          page.classList.toggle('is-tab-active', i === activeIdx);
+        });
+
+        if (Math.abs(palTargetP - palSmoothP) >= 0.0005) {
+          palRafId = requestAnimationFrame(renderPaletteFolioFrame);
+        }
+      }
+
+      function updatePaletteStickyStage() {
+        if (!palettesStageEl) return;
+        const rect = palettesStageEl.getBoundingClientRect();
+        const navOffset = 60;
+        const pinHeight = Math.max(320, window.innerHeight - navOffset);
+        const travel = rect.height - pinHeight;
+        const rawP = travel > 0 ? (navOffset - rect.top) / travel : 0;
+        palTargetP = Math.max(0, Math.min(1, rawP));
+        if (!palRafId) {
+          palRafId = requestAnimationFrame(renderPaletteFolioFrame);
+        }
+      }
+
+      for (const pill of paletteStepPillEls) {
+        pill.addEventListener('click', () => {
+          const idx = Number(pill.getAttribute('data-folio-target')) || 0;
+          if (!palettesStageEl) return;
+          const rect = palettesStageEl.getBoundingClientRect();
+          const navOffset = 60;
+          const pinHeight = Math.max(320, window.innerHeight - navOffset);
+          const travel = Math.max(0, rect.height - pinHeight);
+          const canPin = !prefersReduced && window.innerWidth > 1040 && travel > 120;
+
+          if (!canPin) {
+            applyFolioTabMode(idx);
+            return;
+          }
+
+          const absTop = (window.scrollY || window.pageYOffset || 0) + rect.top;
+          const intervals = Math.max(1, folioPageEls.length - 1);
+          const targetY = absTop - navOffset + travel * (idx / intervals);
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        });
+      }
+
+      let scrollTicking = false;
+      function updateScrollScene() {
+        scrollTicking = false;
+        const y = window.scrollY || window.pageYOffset || 0;
+        const docHeight = document.documentElement.scrollHeight;
+        const maxScroll = Math.max(1, docHeight - window.innerHeight);
+        const scrollP = Math.max(0, Math.min(1, y / maxScroll));
+
+        if (!prefersReduced) {
+          document.documentElement.style.setProperty('--scroll-p', scrollP.toFixed(4));
+          const heroH = Math.max(360, heroActEl ? heroActEl.offsetHeight : window.innerHeight);
+          const heroOut = Math.max(0, Math.min(1, y / (heroH * 0.72)));
+          document.documentElement.style.setProperty('--hero-out', heroOut.toFixed(4));
+        }
+
+        // 卷一三境画卷横滑 + 卷二六册横向翻卷
+        updateTextureStickyStage();
+        updatePaletteStickyStage();
+
+        // 右缘四幕进度标高亮：用视口坐标 getBoundingClientRect().top，避免 <main class="scroll-wrap"> 相对定位导致 offsetTop 归零
+        const anchorY = Math.min(260, Math.max(120, window.innerHeight * 0.22));
+        let currentAct = actIds[0];
+        if (y + window.innerHeight >= docHeight - 16) {
+          currentAct = actIds[actIds.length - 1];
+        } else if (y > 16) {
+          for (const el of actEls) {
+            if (el.getBoundingClientRect().top <= anchorY) {
+              currentAct = el.id;
+            }
+          }
+        }
+        for (const dot of actDotEls) {
+          const active = dot.getAttribute('data-act-target') === currentAct;
+          dot.classList.toggle('active', active);
+          dot.setAttribute('aria-current', active ? 'location' : 'false');
+        }
+      }
+
+      const scheduleScrollScene = () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScrollScene);
+        }
+      };
+
+      window.addEventListener('scroll', scheduleScrollScene, { passive: true });
+      window.addEventListener('resize', scheduleScrollScene, { passive: true });
+      updateScrollScene();
+
+      // 滚动入场柔和浮现
+      const revealEls = Array.from(document.querySelectorAll('.reveal-block, .reveal-card'));
+      if (prefersReduced || typeof IntersectionObserver !== 'function') {
+        for (const el of revealEls) el.classList.add('is-visible');
+      } else {
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                revealObserver.unobserve(entry.target);
+              }
+            }
+          },
+          { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
+        );
+        for (const el of revealEls) revealObserver.observe(el);
+      }
+
+      // 移动端/平板滚出首屏后滑出 52px 实时试色条
+      if (heroActEl && mobileBarEl && typeof IntersectionObserver === 'function') {
+        const mobBarObserver = new IntersectionObserver(
+          (entries) => {
+            const heroVisible = entries[0]?.isIntersecting ?? true;
+            mobileBarEl.classList.toggle('visible', !heroVisible);
+          },
+          { threshold: 0.05 }
+        );
+        mobBarObserver.observe(heroActEl);
       }
     </script>
   </body>
