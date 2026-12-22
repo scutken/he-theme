@@ -61,6 +61,7 @@ export function createThemeManager(options = {}) {
     defaultMotion = 'subtle',
     storage = createAutoStorage(),
     storageKeys = {},
+    bootSnapshotKey = null,
     target: explicitTarget = null,
     varPrefix = 'he-',
     aliases = null,
@@ -270,6 +271,38 @@ export function createThemeManager(options = {}) {
           el.style.setProperty(k, v);
         }
         appliedCustomKeys = nextKeys;
+      }
+    }
+
+    if (
+      bootSnapshotKey &&
+      !state.previewPaletteId &&
+      !state.isTransient &&
+      typeof localStorage !== 'undefined'
+    ) {
+      try {
+        const p = (name) => `--${varPrefix}${name}`;
+        const snapshot = {
+          m: state.resolvedMode,
+          c: state.mode,
+          t: state.texture,
+          p: state.activePalette.cssId,
+          d: Boolean(state.isDark && state.activePalette.deepDark),
+          v: {
+            [p('bg')]: state.tokens[p('bg')],
+            [p('panel-bg')]: state.tokens[p('panel-bg')],
+            [p('header-bg')]: state.tokens[p('header-bg')],
+            [p('surface-bg')]: state.tokens[p('surface-bg')],
+            [p('text')]: state.tokens[p('text')],
+            [p('text-secondary')]: state.tokens[p('text-secondary')],
+            [p('primary')]: state.tokens[p('primary')],
+            [p('ink')]: state.tokens[p('ink')],
+            [p('border')]: state.tokens[p('border')],
+          },
+        };
+        localStorage.setItem(bootSnapshotKey, JSON.stringify(snapshot));
+      } catch {
+        // 隐私模式或无权限存储时静默忽略
       }
     }
   }

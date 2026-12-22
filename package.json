@@ -1,6 +1,6 @@
 {
   "name": "@heshe/theme",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "合社主题系统：中国风 + 二十四节气，CSS 优先、零依赖、兼容 uTools / 原生 / Vue / Svelte",
   "type": "module",
   "sideEffects": [
@@ -64,8 +64,8 @@
       "import": "./src/tailwind.js"
     },
     "./tokens.css": "./dist/tokens.css",
+    "./runtime.css": "./dist/runtime.css",
     "./ui.css": "./dist/ui.css",
-    "./fonts.css": "./dist/fonts.css",
     "./index.css": "./dist/index.css"
   },
   "files": [

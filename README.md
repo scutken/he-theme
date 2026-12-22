@@ -21,8 +21,8 @@ he-theme/
 │   ├── vue.js            # Vue 3 插件与 useTheme()
 │   ├── svelte.js         # Svelte Readable Store
 │   ├── tailwind.js       # Tailwind CSS Preset
-│   └── styles/           # UI 基础样式与中文网字计划切片字体
-├── dist/                 # 预编译静态 CSS（tokens.css / ui.css / fonts.css / index.css）
+│   └── styles/           # UI 基础样式
+├── dist/                 # 预编译静态 CSS（runtime.css / tokens.css / ui.css / index.css）
 ├── types/                # 全模块 TypeScript 类型声明
 ├── demo/                 # 「合社色谱」交互展卷页（3D 星盘、三境横滑、六册色谱）
 ├── docs/                 # 视觉设计定稿规范（visual-spec.md）
@@ -47,19 +47,19 @@ he-theme/
 
 每套配色拆分为四轨语义锚点：`swatch`（本色）、`fill`（主填充）、`ink`（强调墨字）与 `seal`（双色点睛印泥），亮/暗双轨均通过 **WCAG AA（≥ 4.5:1）** 对比度测试。
 
-### 2. 字体与精选天象
+### 2. 零外联字体栈与精选天象
 
-- **字体栈（可选）**：引入 `@heshe/theme/fonts.css` 即可通过中文网字计划切片直连加载 **霞鹜文楷（LXGW WenKai）** 与 **Maple Mono NF CN**，无 Google Fonts 依赖；不引入时自动回落系统黑体/宋体与等宽字体。
+- **零外联字体栈**：`--he-font-body` / `--he-font-display` / `--he-font-mono` 内置纯系统跨平台字体栈（正文系统黑体、展示楷/宋体、等宽 `ui-monospace`），不绑定任何第三方在线字体 CDN，满足 uTools / 离线环境零外联要求；宿主若需定制字体（如 `demo/index.html` 的霞鹜文楷 + Maple Mono），覆写 `--he-font-*` 即可。
 - **天象氛围（可选）**：`@heshe/theme/atmosphere` 仅在精选 **5 个节气**（惊蛰、清明、大暑、寒露、大雪）、**4 个传统节令** 与 **2 款秘色** 激活细微动效，其余节气静谧留白；支持 `manager.toggleMotion()` 二态开关，并自动响应系统「减少动态」。
 
 ## 导出入口
 
 | 入口 | 用途 | 运行时 JS |
 |---|---|---|
-| `@heshe/theme/tokens.css` | 三轴预编译静态变量表（含 `@property` 与 OKLCH 渐进增强） | 否 |
+| `@heshe/theme/runtime.css` | **JS/Vue/Svelte 推荐**：仅 `@property` 与最简明暗兜底（~1.5 KB） | 是 |
+| `@heshe/theme/tokens.css` | **纯 CSS 零 JS 专用**：三轴全量预编译静态变量表（~148 KB） | 否 |
 | `@heshe/theme/ui.css` | 轻量 `.he-*` 基础控件（按钮、卡片、徽章、输入框、顶丝） | 否 |
-| `@heshe/theme/fonts.css` | 可选切片字体（霞鹜文楷 + Maple Mono NF CN） | 否 |
-| `@heshe/theme/index.css` | `tokens.css` + `ui.css` 合并版 | 否 |
+| `@heshe/theme/index.css` | `tokens.css` + `ui.css` 合并版（纯 CSS 零 JS 专用） | 否 |
 | `@heshe/theme` | 主题控制器、节气算法、OKLab 插值与色彩工具 | 是 |
 | `@heshe/theme/auto` | 零配置初始化与 `data-he-set-*` / `data-he-toggle-*` 声明式交互 | 是 |
 | `@heshe/theme/picker` | 原生 Web Component `<he-theme-picker>` 拾色抽屉 | 是 |
@@ -73,8 +73,7 @@ he-theme/
 ### 安装
 
 ```bash
-npm install file:../he-theme
-# 或直接通过 GitHub 私有仓库引用
+npm install github:scutken/he-theme#v0.2.0
 ```
 
 ### 纯 CSS（零 JS）
@@ -82,7 +81,6 @@ npm install file:../he-theme
 ```html
 <html lang="zh-CN" data-he-mode="light" data-he-texture="paper" data-he-palette="solar-qingming" data-he-tone="cool">
   <head>
-    <link rel="stylesheet" href="@heshe/theme/fonts.css" />
     <link rel="stylesheet" href="@heshe/theme/index.css" />
   </head>
   <body class="he-app">
@@ -97,8 +95,8 @@ npm install file:../he-theme
 ### 原生 JS（如工具类应用锁定墨印质感）
 
 ```js
-import '@heshe/theme/fonts.css';
-import '@heshe/theme/index.css';
+import '@heshe/theme/runtime.css';
+import '@heshe/theme/ui.css';
 import { createThemeManager } from '@heshe/theme';
 import '@heshe/theme/picker';
 
@@ -107,6 +105,7 @@ const theme = createThemeManager({
   defaultTexture: 'seal',
   allowedTextures: ['seal'],
   defaultPalette: 'auto',
+  bootSnapshotKey: 'he-theme-boot',
 });
 theme.init();
 
@@ -118,29 +117,54 @@ theme.setPalette('冬至');
 
 ```js
 import { createApp } from 'vue';
-import '@heshe/theme/fonts.css';
-import '@heshe/theme/tokens.css';
+import '@heshe/theme/runtime.css';
 import '@heshe/theme/picker';
 import { createThemePlugin } from '@heshe/theme/vue';
 import App from './App.vue';
 
 createApp(App)
-  .use(createThemePlugin({ defaultTexture: 'paper' }))
+  .use(createThemePlugin({ defaultTexture: 'paper', bootSnapshotKey: 'he-theme-boot' }))
   .mount('#app');
 ```
 
 ### Svelte 4 / 5
 
 ```js
-import '@heshe/theme/fonts.css';
-import '@heshe/theme/tokens.css';
+import '@heshe/theme/runtime.css';
 import '@heshe/theme/picker';
 import { createThemeManager } from '@heshe/theme';
 import { createThemeStore } from '@heshe/theme/svelte';
 
-export const manager = createThemeManager({ defaultTexture: 'porcelain' });
+export const manager = createThemeManager({ defaultTexture: 'porcelain', bootSnapshotKey: 'he-theme-boot' });
 manager.init();
 export const theme = createThemeStore(manager);
+```
+
+### 首屏防闪白（配合 `runtime.css` + `bootSnapshotKey`）
+
+在 `<head>` 中加入极简内联脚本即可在 CSS/JS 启动前同步恢复上次主题色（同时兼容 Web 与 uTools）：
+
+```html
+<script>
+  (function () {
+    try {
+      var s = JSON.parse(localStorage.getItem('he-theme-boot') || 'null');
+      if (!s) return;
+      var r = document.documentElement;
+      var dk = s.c === 'dark' || (s.c === 'auto' && matchMedia('(prefers-color-scheme:dark)').matches) || (!s.c && s.m === 'dark');
+      r.setAttribute('data-he-mode', dk ? 'dark' : 'light');
+      if (s.t) r.setAttribute('data-he-texture', s.t);
+      if (s.p) r.setAttribute('data-he-palette', s.p);
+      if (s.d && dk) r.setAttribute('data-he-deep-dark', 'true');
+      r.classList.toggle('dark', dk);
+      r.classList.toggle('light', !dk);
+      r.style.colorScheme = dk ? 'dark' : 'light';
+      if (s.v && s.m === (dk ? 'dark' : 'light')) {
+        for (var k in s.v) if (s.v[k]) r.style.setProperty(k, s.v[k]);
+      }
+    } catch (e) {}
+  })();
+</script>
 ```
 
 ## 本地开发与静态部署

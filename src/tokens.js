@@ -1,6 +1,6 @@
 /**
  * 三轴 CSS Token 计算器：明暗（mode）× 质感（texture）× 色彩（palette）。
- * - 字体栈内置：界面与展示优先「霞鹜文楷 (LXGW WenKai)」，代码/数字优先「Maple Mono NF CN」；
+ * - 字体栈内置纯系统跨平台字体（正文黑体 / 展示楷宋 / 等宽 monospace），零外部字体 CDN 依赖；
  * - 锚点色（swatch / fill / ink / seal）来自手工 AA 校准表；
  * - 宣笺（paper）哑光纸托笺 + 纤维肌理；瓷釉（porcelain）半透毛玻璃 + 随色浮影；墨印（seal）0% 染色 + 实墨硬影。
  */
@@ -9,13 +9,13 @@ import { mixColors, mixColorsOklab, withAlpha, readableOn, compositeOver, ensure
 import { resolveTextureConfig } from './textures.js';
 
 export const BODY_FONT_STACK =
-  '"LXGW WenKai", "霞鹜文楷", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+  '"PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
 export const DISPLAY_FONT_STACK =
-  '"LXGW WenKai", "霞鹜文楷", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
+  '"Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif';
 
 export const MONO_FONT_STACK =
-  '"Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+  'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace';
 
 export const NEUTRAL_TOKENS = {
   light: {

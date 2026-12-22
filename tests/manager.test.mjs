@@ -84,8 +84,9 @@ test('3-axis manager handles mode, texture, dual-track palette, legacy aliases, 
   assert.equal(target.styles.get('--he-ink'), '#7E5908');
   assert.match(target.styles.get('--he-seal'), /^#[0-9a-f]{6}$/i);
   assert.match(target.styles.get('--he-seal-text'), /^#[0-9a-f]{6}$/i);
-  assert.match(target.styles.get('--he-font-body'), /LXGW WenKai/);
-  assert.match(target.styles.get('--he-font-mono'), /Maple Mono NF CN/);
+  assert.match(target.styles.get('--he-font-body'), /PingFang SC/);
+  assert.match(target.styles.get('--he-font-display'), /Kaiti SC/);
+  assert.match(target.styles.get('--he-font-mono'), /ui-monospace/);
 
   // 切换到瓷釉质感：半透釉面 + 毛玻璃模糊 + 大圆角
   const porcelainState = manager.setTexture('porcelain');
@@ -262,4 +263,43 @@ test('atmosphere engine activates only on curated 5 solar terms, 4 festivals, an
   assert.equal(resolveAtmosphereScene('solar-xiaoman'), null);
   assert.equal(resolveAtmosphereScene('tianqing'), null);
   assert.equal(resolveAtmosphereScene('ink'), null);
+});
+
+test('bootSnapshotKey writes compact snapshot on real changes and skips preview/transient states', () => {
+  const saved = new Map();
+  const prevLocalStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (saved.has(k) ? saved.get(k) : null),
+    setItem: (k, v) => saved.set(k, String(v)),
+    removeItem: (k) => saved.delete(k),
+  };
+
+  try {
+    const manager = createThemeManager({
+      storage: createMemoryStorage(),
+      target: createMockElement(),
+      defaultMode: 'dark',
+      defaultTexture: 'paper',
+      defaultPalette: 'ink',
+      bootSnapshotKey: 'test-boot-snap',
+    });
+    manager.init();
+
+    const snap = JSON.parse(saved.get('test-boot-snap'));
+    assert.equal(snap.m, 'dark');
+    assert.equal(snap.t, 'paper');
+    assert.equal(snap.p, 'ink');
+    assert.equal(snap.d, true);
+    assert.equal(snap.v['--he-bg'], '#0C0D0F');
+
+    // 悬停预览不应覆盖持久化的首屏快照
+    manager.setPreview('zhusha');
+    const afterPreview = JSON.parse(saved.get('test-boot-snap'));
+    assert.equal(afterPreview.p, 'ink');
+    assert.equal(afterPreview.v['--he-bg'], '#0C0D0F');
+    manager.destroy();
+  } finally {
+    if (prevLocalStorage === undefined) delete globalThis.localStorage;
+    else globalThis.localStorage = prevLocalStorage;
+  }
 });

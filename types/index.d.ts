@@ -103,6 +103,7 @@ export interface ThemeManagerOptions {
     theme?: string;
     motion?: string;
   };
+  bootSnapshotKey?: string | null;
   target?: HTMLElement | null;
   varPrefix?: string;
   aliases?: Record<string, string> | null;

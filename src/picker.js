@@ -20,7 +20,7 @@ const PICKER_STYLES = `
   position: relative;
   display: inline-flex;
   align-items: center;
-  font-family: var(--he-font-body, "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-family: var(--he-font-body, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
 }
 
 * {

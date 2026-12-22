@@ -40,9 +40,9 @@
 /* === 轴 1：明暗默认层（默认：天青 + 宣笺） === */
 :root, [data-he-mode="light"] {
   color-scheme: light;
-  --he-font-body: "LXGW WenKai", "霞鹜文楷", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --he-font-display: "LXGW WenKai", "霞鹜文楷", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
-  --he-font-mono: "Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --he-font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --he-font-display: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --he-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --he-hover-bg: rgba(22, 22, 21, 0.045);
   --he-active-bg: rgba(22, 22, 21, 0.08);
   --he-scrollbar-thumb: rgba(34, 32, 28, 0.16);
@@ -104,9 +104,9 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-he-mode="light"]) {
     color-scheme: dark;
-    --he-font-body: "LXGW WenKai", "霞鹜文楷", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    --he-font-display: "LXGW WenKai", "霞鹜文楷", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
-    --he-font-mono: "Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --he-font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --he-font-display: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --he-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
     --he-hover-bg: rgba(255, 255, 255, 0.055);
     --he-active-bg: rgba(255, 255, 255, 0.095);
     --he-scrollbar-thumb: rgba(255, 255, 255, 0.2);
@@ -168,9 +168,9 @@
 
 :root[data-he-mode="dark"], :root.dark, [data-he-mode="dark"], .dark {
   color-scheme: dark;
-  --he-font-body: "LXGW WenKai", "霞鹜文楷", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --he-font-display: "LXGW WenKai", "霞鹜文楷", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
-  --he-font-mono: "Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --he-font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --he-font-display: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --he-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
   --he-hover-bg: rgba(255, 255, 255, 0.055);
   --he-active-bg: rgba(255, 255, 255, 0.095);
   --he-scrollbar-thumb: rgba(255, 255, 255, 0.2);
@@ -3606,11 +3606,11 @@
 .he-app {
   background-color: var(--he-bg);
   color: var(--he-text);
-  font-family: var(--he-font-body, "LXGW WenKai", "PingFang SC", "Microsoft YaHei", sans-serif);
+  font-family: var(--he-font-body, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif);
 }
 
 .he-mono {
-  font-family: var(--he-font-mono, "Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-family: var(--he-font-mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
   font-variant-numeric: tabular-nums;
 }
 

@@ -1,0 +1,90 @@
+/**
+ * @heshe/theme — JS/Vue/Svelte 运行时极简样式层（~1.5 KB）
+ * 仅包含 @property 颜色过渡注册与最简明暗兜底色；其余三轴变量由 createThemeManager / createThemePlugin 动态注入。
+ */
+
+/* === @property 颜色过渡注册 === */
+@property --he-swatch {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #72B2BE;
+}
+@property --he-primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2E6F7D;
+}
+@property --he-ink {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #235966;
+}
+@property --he-seal {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #8C6848;
+}
+@property --he-bg {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #E6EEEA;
+}
+@property --he-aura {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: rgba(114, 178, 190, 0.18);
+}
+
+/* === 首屏明暗兜底（JS 启动前生效） === */
+:root, [data-he-mode="light"] {
+  color-scheme: light;
+  --he-font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --he-font-display: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --he-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --he-bg: #E6EEEA;
+  --he-panel-bg: #F8FAF8;
+  --he-header-bg: #EFF4F1;
+  --he-surface-bg: #FBFDFB;
+  --he-text: #231F1A;
+  --he-text-secondary: #665F54;
+  --he-primary: #2E6F7D;
+  --he-on-primary: #ffffff;
+  --he-ink: #235966;
+  --he-border: rgba(54, 45, 32, 0.13);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-he-mode="light"]) {
+    color-scheme: dark;
+    --he-font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --he-font-display: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    --he-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --he-bg: #121618;
+    --he-panel-bg: #1C2225;
+    --he-header-bg: #171D20;
+    --he-surface-bg: #20272B;
+    --he-text: #EDE7DC;
+    --he-text-secondary: #A39B8F;
+    --he-primary: #76B7C4;
+    --he-on-primary: #1c1917;
+    --he-ink: #96D0DC;
+    --he-border: rgba(237, 231, 220, 0.11);
+  }
+}
+
+:root[data-he-mode="dark"], :root.dark, [data-he-mode="dark"], .dark {
+  color-scheme: dark;
+  --he-font-body: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --he-font-display: "Kaiti SC", "STKaiti", "KaiTi", "Songti SC", "STSong", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+  --he-font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+  --he-bg: #121618;
+  --he-panel-bg: #1C2225;
+  --he-header-bg: #171D20;
+  --he-surface-bg: #20272B;
+  --he-text: #EDE7DC;
+  --he-text-secondary: #A39B8F;
+  --he-primary: #76B7C4;
+  --he-on-primary: #1c1917;
+  --he-ink: #96D0DC;
+  --he-border: rgba(237, 231, 220, 0.11);
+}

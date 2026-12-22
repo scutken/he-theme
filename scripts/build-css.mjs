@@ -15,7 +15,6 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
 const distDir = path.join(rootDir, 'dist');
 const uiCssPath = path.join(rootDir, 'src', 'styles', 'ui.css');
-const fontsCssPath = path.join(rootDir, 'src', 'styles', 'fonts.css');
 
 function formatDeclarations(tokens, indent = '  ') {
   return Object.entries(tokens)
@@ -260,21 +259,91 @@ function buildTokensCss() {
   return chunks.join('\n');
 }
 
+function buildRuntimeCss() {
+  const defaultLightPalette = resolvePaletteConfig('tianqing', { isDark: false });
+  const defaultDarkPalette = resolvePaletteConfig('tianqing', { isDark: true });
+  const pickBase = (isDark, pal) => {
+    const all = {
+      ...computeModeTokens(isDark),
+      ...computeTextureTokens('paper', isDark, pal.tone),
+      ...computePaletteTokens(pal, isDark),
+    };
+    return {
+      '--he-font-body': all['--he-font-body'],
+      '--he-font-display': all['--he-font-display'],
+      '--he-font-mono': all['--he-font-mono'],
+      '--he-bg': all['--he-bg'],
+      '--he-panel-bg': all['--he-panel-bg'],
+      '--he-header-bg': all['--he-header-bg'],
+      '--he-surface-bg': all['--he-surface-bg'],
+      '--he-text': all['--he-text'],
+      '--he-text-secondary': all['--he-text-secondary'],
+      '--he-primary': all['--he-primary'],
+      '--he-on-primary': all['--he-on-primary'],
+      '--he-ink': all['--he-ink'],
+      '--he-border': all['--he-border'],
+    };
+  };
+
+  const chunks = [
+    '/**',
+    ' * @heshe/theme — JS/Vue/Svelte 运行时极简样式层（~1.5 KB）',
+    ' * 仅包含 @property 颜色过渡注册与最简明暗兜底色；其余三轴变量由 createThemeManager / createThemePlugin 动态注入。',
+    ' */',
+    '',
+    '/* === @property 颜色过渡注册 === */',
+  ];
+
+  for (const [name, initial] of [
+    ['--he-swatch', '#72B2BE'],
+    ['--he-primary', '#2E6F7D'],
+    ['--he-ink', '#235966'],
+    ['--he-seal', '#8C6848'],
+    ['--he-bg', '#E6EEEA'],
+    ['--he-aura', 'rgba(114, 178, 190, 0.18)'],
+  ]) {
+    chunks.push(`@property ${name} {\n  syntax: "<color>";\n  inherits: true;\n  initial-value: ${initial};\n}`);
+  }
+  chunks.push('');
+
+  const lightBase = pickBase(false, defaultLightPalette);
+  const darkBase = pickBase(true, defaultDarkPalette);
+
+  chunks.push('/* === 首屏明暗兜底（JS 启动前生效） === */');
+  chunks.push(renderRule(':root, [data-he-mode="light"]', lightBase, ['color-scheme: light;']));
+  chunks.push('');
+  chunks.push('@media (prefers-color-scheme: dark) {');
+  chunks.push(renderRule(':root:not([data-he-mode="light"])', darkBase, ['color-scheme: dark;'], '  '));
+  chunks.push('}');
+  chunks.push('');
+  chunks.push(
+    renderRule(
+      ':root[data-he-mode="dark"], :root.dark, [data-he-mode="dark"], .dark',
+      darkBase,
+      ['color-scheme: dark;']
+    )
+  );
+  chunks.push('');
+
+  return chunks.join('\n');
+}
+
 fs.mkdirSync(distDir, { recursive: true });
 
 const tokensCss = buildTokensCss();
+const runtimeCss = buildRuntimeCss();
 const uiCss = fs.readFileSync(uiCssPath, 'utf8');
-const fontsCss = fs.readFileSync(fontsCssPath, 'utf8');
 const combinedCss = `${tokensCss}\n${uiCss}`;
 
 fs.writeFileSync(path.join(distDir, 'tokens.css'), tokensCss, 'utf8');
+fs.writeFileSync(path.join(distDir, 'runtime.css'), runtimeCss, 'utf8');
 fs.writeFileSync(path.join(distDir, 'ui.css'), uiCss, 'utf8');
-fs.writeFileSync(path.join(distDir, 'fonts.css'), fontsCss, 'utf8');
 fs.writeFileSync(path.join(distDir, 'index.css'), combinedCss, 'utf8');
+fs.rmSync(path.join(distDir, 'fonts.css'), { force: true });
 
 console.log(
   `[he-theme] Built dist/tokens.css (${(Buffer.byteLength(tokensCss) / 1024).toFixed(1)} KB), ` +
+    `dist/runtime.css (${(Buffer.byteLength(runtimeCss) / 1024).toFixed(1)} KB), ` +
     `dist/ui.css (${(Buffer.byteLength(uiCss) / 1024).toFixed(1)} KB), ` +
-    `dist/fonts.css (${(Buffer.byteLength(fontsCss) / 1024).toFixed(1)} KB), ` +
     `dist/index.css (${(Buffer.byteLength(combinedCss) / 1024).toFixed(1)} KB)`
 );

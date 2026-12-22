@@ -37,9 +37,16 @@
         } catch (e) {}
       })();
     </script>
-    <link rel="stylesheet" href="/dist/fonts.css" />
+    <!-- 展卷页专用在线字体（中文网字计划切片，仅 demo 页使用，不绑定至 @heshe/theme 库） -->
+    <link rel="stylesheet" href="https://fontsapi.zeoseven.com/292/main/result.css" />
+    <link rel="stylesheet" href="https://fontsapi.zeoseven.com/442/main/result.css" />
     <link rel="stylesheet" href="/dist/index.css" />
     <style>
+      body {
+        --he-font-body: "LXGW WenKai", "霞鹜文楷", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        --he-font-display: "LXGW WenKai", "霞鹜文楷", "Kaiti SC", "Songti SC", Georgia, serif;
+        --he-font-mono: "Maple Mono NF CN", "Maple Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      }
       * {
         box-sizing: border-box;
       }
@@ -4509,8 +4516,6 @@
         css: `<!-- 零 JS 纯 CSS：明暗 × 质感（宣笺/瓷釉/墨印） × 色彩自由组合 -->
 <html lang="zh-CN" data-he-mode="light" data-he-texture="paper" data-he-palette="solar-qingming" data-he-tone="cool">
   <head>
-    <!-- 可选：中文网字计划切片字体（霞鹜文楷 + Maple Mono，国内直连） -->
-    <link rel="stylesheet" href="@heshe/theme/fonts.css" />
     <link rel="stylesheet" href="@heshe/theme/index.css" />
   </head>
   <body class="he-app">
@@ -4520,8 +4525,8 @@
     </div>
   </body>
 </html>`,
-        vanilla: `import '@heshe/theme/fonts.css'; // 可选：霞鹜文楷 + Maple Mono（中文网字计划）
-import '@heshe/theme/index.css';
+        vanilla: `import '@heshe/theme/runtime.css'; // ~1.5 KB，JS 引擎动态注入三轴变量
+import '@heshe/theme/ui.css';      // 可选：.he-* 基础控件
 import { createThemeManager } from '@heshe/theme';
 import '@heshe/theme/picker';
 
@@ -4531,6 +4536,7 @@ const theme = createThemeManager({
   defaultTexture: 'seal',
   allowedTextures: ['seal'],
   defaultPalette: 'auto',
+  bootSnapshotKey: 'he-theme-boot',
 });
 theme.init();
 
@@ -4538,8 +4544,7 @@ theme.init();
 theme.setPalette('清明');`,
         vue: `// main.js
 import { createApp } from 'vue';
-import '@heshe/theme/fonts.css'; // 可选：霞鹜文楷 + Maple Mono
-import '@heshe/theme/tokens.css';
+import '@heshe/theme/runtime.css'; // ~1.5 KB，替代 148 KB 全量静态表
 import '@heshe/theme/picker';
 import { createThemePlugin } from '@heshe/theme/vue';
 import App from './App.vue';
@@ -4547,17 +4552,20 @@ import App from './App.vue';
 createApp(App)
   .use(createThemePlugin({
     defaultTexture: 'paper',
+    bootSnapshotKey: 'calendar-theme-boot',
     storageKeys: { mode: 'calendar-color-mode', palette: 'calendar-theme' },
   }))
   .mount('#app');`,
         svelte: `// theme.js
-import '@heshe/theme/fonts.css'; // 可选：霞鹜文楷 + Maple Mono
-import '@heshe/theme/tokens.css';
+import '@heshe/theme/runtime.css'; // ~1.5 KB
 import '@heshe/theme/picker';
 import { createThemeManager } from '@heshe/theme';
 import { createThemeStore } from '@heshe/theme/svelte';
 
-export const manager = createThemeManager({ defaultTexture: 'porcelain' });
+export const manager = createThemeManager({
+  defaultTexture: 'porcelain',
+  bootSnapshotKey: 'he-theme-boot',
+});
 manager.init();
 export const theme = createThemeStore(manager);`,
       };

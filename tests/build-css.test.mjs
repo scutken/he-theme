@@ -9,22 +9,27 @@ import { TEXTURE_IDS } from '../src/textures.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const distDir = path.resolve(__dirname, '../dist');
 
-test('built CSS files exist and include @property, progressive OKLCH micro-tint, and ZeoSeven fonts.css', () => {
-  for (const name of ['tokens.css', 'ui.css', 'fonts.css', 'index.css']) {
+test('built CSS files exist and include runtime.css, @property, OKLCH micro-tint, and system font stacks', () => {
+  for (const name of ['tokens.css', 'runtime.css', 'ui.css', 'index.css']) {
     const filePath = path.join(distDir, name);
     assert.equal(fs.existsSync(filePath), true, `${name} should exist`);
   }
+  assert.equal(fs.existsSync(path.join(distDir, 'fonts.css')), false, 'fonts.css should not be shipped');
+
   const tokensCss = fs.readFileSync(path.join(distDir, 'tokens.css'), 'utf8');
   assert.match(tokensCss, /@property --he-swatch/);
   assert.match(tokensCss, /@supports \(color: color-mix\(in oklch, red, blue\)\)/);
   assert.match(tokensCss, /\[data-he-deep-dark="true"\]/);
-  assert.match(tokensCss, /--he-font-body:.*"LXGW WenKai"/);
-  assert.match(tokensCss, /--he-font-mono:.*"Maple Mono NF CN"/);
+  assert.match(tokensCss, /--he-font-body:.*"PingFang SC"/);
+  assert.match(tokensCss, /--he-font-display:.*"Kaiti SC"/);
+  assert.match(tokensCss, /--he-font-mono:.*ui-monospace/);
+  assert.doesNotMatch(tokensCss, /fontsapi\.zeoseven\.com|LXGW WenKai|Maple Mono/i);
 
-  const fontsCss = fs.readFileSync(path.join(distDir, 'fonts.css'), 'utf8');
-  assert.match(fontsCss, /fontsapi\.zeoseven\.com\/292\/main\/result\.css/);
-  assert.match(fontsCss, /fontsapi\.zeoseven\.com\/442\/main\/result\.css/);
-  assert.doesNotMatch(fontsCss, /fonts\.googleapis\.com/i);
+  const runtimeCss = fs.readFileSync(path.join(distDir, 'runtime.css'), 'utf8');
+  assert.match(runtimeCss, /@property --he-swatch/);
+  assert.match(runtimeCss, /--he-bg:/);
+  assert.doesNotMatch(runtimeCss, /\[data-he-palette=/);
+  assert.ok(Buffer.byteLength(runtimeCss) < 4096, 'runtime.css should stay lightweight (< 4 KB)');
 });
 
 test('tokens.css contains all 3 textures, 8 static palettes (+ legacy aliases), 24 solar terms, and special palettes', () => {
