@@ -323,6 +323,22 @@ const PICKER_STYLES = `
   font-weight: 600;
 }
 
+.special-section[hidden] {
+  display: none;
+}
+
+.special-section {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.special-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px;
+}
+
 .mini-dot {
   width: 10px;
   height: 10px;
@@ -343,7 +359,7 @@ function parseBoolAttr(el, name, defaultValue) {
 
 export class HeThemePickerElement extends BaseElement {
   static get observedAttributes() {
-    return ['align', 'show-mode', 'show-mode-switch', 'show-texture', 'show-motion', 'show-palette', 'show-solar-terms'];
+    return ['align', 'show-mode', 'show-mode-switch', 'show-texture', 'show-motion', 'show-palette', 'show-solar-terms', 'show-festivals', 'show-easter'];
   }
 
   constructor() {
@@ -355,6 +371,8 @@ export class HeThemePickerElement extends BaseElement {
     this._renderedPaletteSig = '';
     this._renderedTextureSig = '';
     this._renderedSolar = false;
+    this._renderedFestivals = false;
+    this._renderedEaster = false;
     this._onDocClick = this._handleDocumentClick.bind(this);
     this._onKeyDown = this._handleKeyDown.bind(this);
 
@@ -372,10 +390,11 @@ export class HeThemePickerElement extends BaseElement {
             <button type="button" class="segment-btn" data-mode="auto" title="跟随系统" aria-label="跟随系统">${ICON_MONITOR}</button>
           </div>
           <div class="segment-group texture-switch" part="texture-switch" hidden></div>
-          <button type="button" class="motion-row" part="motion-switch" role="switch" aria-checked="true" hidden>
-            <span>天象动效</span>
-            <span class="motion-pill" aria-hidden="true"></span>
-          </button>
+          <div class="segment-group motion-switch" part="motion-switch" role="group" aria-label="天象动效" hidden>
+            <button type="button" class="segment-btn" data-motion="off" title="关闭天象动效">关闭</button>
+            <button type="button" class="segment-btn" data-motion="subtle" title="轻盈天象动效">轻盈</button>
+            <button type="button" class="segment-btn" data-motion="ambient" title="悠然天象动效">悠然</button>
+          </div>
           <div class="sep sep-top"></div>
           <div class="option-list" part="options"></div>
           <div class="sep sep-solar"></div>
@@ -389,6 +408,14 @@ export class HeThemePickerElement extends BaseElement {
             </button>
             <div class="solar-drawer" hidden></div>
           </div>
+          <div class="special-section festival-section" hidden>
+            <div class="season-label">岁时节令</div>
+            <div class="special-grid festival-grid"></div>
+          </div>
+          <div class="special-section easter-section" hidden>
+            <div class="season-label">隐藏秘色</div>
+            <div class="special-grid easter-grid"></div>
+          </div>
         </div>
       `;
 
@@ -396,7 +423,7 @@ export class HeThemePickerElement extends BaseElement {
       this._popoverEl = this._root.querySelector('.popover');
       this._modeSwitchEl = this._root.querySelector('.mode-switch');
       this._textureSwitchEl = this._root.querySelector('.texture-switch');
-      this._motionSwitchEl = this._root.querySelector('.motion-row');
+      this._motionSwitchEl = this._root.querySelector('.motion-switch');
       this._sepTopEl = this._root.querySelector('.sep-top');
       this._listEl = this._root.querySelector('.option-list');
       this._sepSolarEl = this._root.querySelector('.sep-solar');
@@ -405,6 +432,10 @@ export class HeThemePickerElement extends BaseElement {
       this._solarSelectedEl = this._root.querySelector('.solar-selected-text');
       this._solarArrowEl = this._root.querySelector('.solar-arrow');
       this._solarDrawerEl = this._root.querySelector('.solar-drawer');
+      this._festivalSectionEl = this._root.querySelector('.festival-section');
+      this._festivalGridEl = this._root.querySelector('.festival-grid');
+      this._easterSectionEl = this._root.querySelector('.easter-section');
+      this._easterGridEl = this._root.querySelector('.easter-grid');
 
       this._triggerEl.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -435,8 +466,12 @@ export class HeThemePickerElement extends BaseElement {
         );
       });
 
-      this._motionSwitchEl.addEventListener('click', () => {
-        const next = this.manager.toggleMotion();
+      this._motionSwitchEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-motion]');
+        if (!btn) return;
+        const motion = btn.getAttribute('data-motion');
+        if (!motion) return;
+        const next = this.manager.setMotion(motion);
         this.dispatchEvent(
           new CustomEvent('he-motion-change', {
             detail: { motion: next.motion, enabled: next.motion !== 'off' },
@@ -479,6 +514,14 @@ export class HeThemePickerElement extends BaseElement {
       this._solarDrawerEl.addEventListener('click', handlePaletteClick);
       this._solarDrawerEl.addEventListener('mouseover', handlePaletteHover);
       this._solarDrawerEl.addEventListener('mouseleave', handlePaletteLeave);
+
+      this._festivalGridEl.addEventListener('click', handlePaletteClick);
+      this._festivalGridEl.addEventListener('mouseover', handlePaletteHover);
+      this._festivalGridEl.addEventListener('mouseleave', handlePaletteLeave);
+
+      this._easterGridEl.addEventListener('click', handlePaletteClick);
+      this._easterGridEl.addEventListener('mouseover', handlePaletteHover);
+      this._easterGridEl.addEventListener('mouseleave', handlePaletteLeave);
 
       this._solarToggleEl.addEventListener('click', () => {
         this._solarExpanded = !this._solarExpanded;
@@ -551,14 +594,18 @@ export class HeThemePickerElement extends BaseElement {
     const showMotion = parseBoolAttr(this, 'show-motion', false);
     const showPalette = parseBoolAttr(this, 'show-palette', true);
     const showSolarTerms = showPalette && parseBoolAttr(this, 'show-solar-terms', true);
+    const showFestivals = showPalette && parseBoolAttr(this, 'show-festivals', false);
+    const showEaster = showPalette && parseBoolAttr(this, 'show-easter', false);
 
     this._modeSwitchEl.hidden = !showMode;
     this._textureSwitchEl.hidden = !showTexture;
     this._motionSwitchEl.hidden = !showMotion;
     this._sepTopEl.hidden = !(showMode || showTexture || showMotion) || !showPalette;
     this._listEl.hidden = !showPalette;
-    this._sepSolarEl.hidden = !showSolarTerms;
+    this._sepSolarEl.hidden = !(showSolarTerms || showFestivals || showEaster);
     this._solarSectionEl.hidden = !showSolarTerms;
+    this._festivalSectionEl.hidden = !showFestivals;
+    this._easterSectionEl.hidden = !showEaster;
   }
 
   open() {
@@ -632,9 +679,12 @@ export class HeThemePickerElement extends BaseElement {
       btn.setAttribute('aria-pressed', String(active));
     }
 
-    // 2.5 天象动效二态开关
-    const motionOn = state.motion !== 'off';
-    this._motionSwitchEl.setAttribute('aria-checked', String(motionOn));
+    // 2.5 天象动效三档分段开关（关闭 / 轻盈 / 悠然）
+    for (const btn of this._motionSwitchEl.querySelectorAll('[data-motion]')) {
+      const active = btn.getAttribute('data-motion') === state.motion;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+    }
 
     // 3. 主色彩列表（四时流转 + 静态传统色）
     const palSig = state.palettes
@@ -721,6 +771,55 @@ export class HeThemePickerElement extends BaseElement {
       btn.classList.toggle('active', active);
       btn.setAttribute('aria-current', active ? 'true' : 'false');
     }
+
+    // 5. 岁时节令 & 隐藏秘色（可选）
+    if (!this._renderedFestivals && state.festivalPalettes?.length) {
+      this._renderedFestivals = true;
+      this._festivalGridEl.innerHTML = '';
+      for (const item of state.festivalPalettes) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'solar-btn';
+        btn.setAttribute('data-palette-id', item.id);
+        btn.title = item.note ? `${item.name} · ${item.note}` : item.name;
+        const dot = document.createElement('span');
+        dot.className = 'mini-dot';
+        dot.style.background = item.swatch;
+        const text = document.createElement('span');
+        text.textContent = item.name.split('·')[0];
+        btn.append(dot, text);
+        this._festivalGridEl.appendChild(btn);
+      }
+    }
+    for (const btn of this._festivalGridEl.querySelectorAll('[data-palette-id]')) {
+      const active = btn.getAttribute('data-palette-id') === state.paletteId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-current', active ? 'true' : 'false');
+    }
+
+    if (!this._renderedEaster && state.easterPalettes?.length) {
+      this._renderedEaster = true;
+      this._easterGridEl.innerHTML = '';
+      for (const item of state.easterPalettes) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'solar-btn';
+        btn.setAttribute('data-palette-id', item.id);
+        btn.title = item.note ? `${item.name} · ${item.note}` : item.name;
+        const dot = document.createElement('span');
+        dot.className = 'mini-dot';
+        dot.style.background = item.swatch;
+        const text = document.createElement('span');
+        text.textContent = item.name.split('·')[0];
+        btn.append(dot, text);
+        this._easterGridEl.appendChild(btn);
+      }
+    }
+    for (const btn of this._easterGridEl.querySelectorAll('[data-palette-id]')) {
+      const active = btn.getAttribute('data-palette-id') === state.paletteId;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-current', active ? 'true' : 'false');
+    }
   }
 }
 
@@ -740,6 +839,8 @@ export function mountThemePicker(container, options = {}) {
     showMotion = false,
     showPalette = true,
     showSolarTerms = true,
+    showFestivals = false,
+    showEaster = false,
     tagName = 'he-theme-picker',
   } = options;
   registerThemePicker(tagName);
@@ -750,6 +851,8 @@ export function mountThemePicker(container, options = {}) {
   el.setAttribute('show-motion', String(showMotion));
   el.setAttribute('show-palette', String(showPalette));
   el.setAttribute('show-solar-terms', String(showSolarTerms));
+  el.setAttribute('show-festivals', String(showFestivals));
+  el.setAttribute('show-easter', String(showEaster));
   el.manager = manager;
   container.appendChild(el);
   return {

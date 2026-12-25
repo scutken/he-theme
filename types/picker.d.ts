@@ -15,6 +15,8 @@ export interface MountThemePickerOptions {
   showMotion?: boolean;
   showPalette?: boolean;
   showSolarTerms?: boolean;
+  showFestivals?: boolean;
+  showEaster?: boolean;
   tagName?: string;
 }
 
