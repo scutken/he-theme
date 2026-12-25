@@ -9,7 +9,33 @@ import {
   resolvePaletteConfig,
 } from '../src/presets.js';
 import { TEXTURE_PRESETS, TONE_IDS } from '../src/textures.js';
+import { compositeOver, ensureContrast, mixColorsOklab, withAlpha } from '../src/color.js';
 import { computeModeTokens, computeTextureTokens, computePaletteTokens } from '../src/tokens.js';
+
+function calibrateSealTextAcrossTextures(palette, tokens, isDark) {
+  let sealText = tokens['--he-seal-text'];
+  const sealSoft = tokens['--he-seal-soft'];
+  const swatch = palette.swatch || palette.fill || palette.primaryColor;
+  const goal = isDark ? '#ffffff' : '#121110';
+
+  for (const tex of Object.values(TEXTURE_PRESETS)) {
+    const modeSpec = isDark ? tex.dark : tex.light;
+    const toneKey = tex.absorbsTone && modeSpec.tones[palette.tone] ? palette.tone : 'neutral';
+    const useDeepDark = Boolean(isDark && palette.deepDark && modeSpec.deepDark);
+    const surface = useDeepDark ? modeSpec.deepDark : modeSpec.tones[toneKey];
+    const bgMix = useDeepDark ? 0 : isDark ? tex.bgMix.dark : tex.bgMix.light;
+    const surfaceMix = useDeepDark ? 0 : isDark ? tex.surfaceMix.dark : tex.surfaceMix.light;
+    const surfaceAlpha = isDark ? tex.surfaceAlpha.dark : tex.surfaceAlpha.light;
+    const resolvedBg = bgMix > 0 ? mixColorsOklab(surface.groundBg, swatch, bgMix) : surface.groundBg;
+    const opaquePanel = surfaceMix > 0 ? mixColorsOklab(surface.panelBg, swatch, surfaceMix) : surface.panelBg;
+    const effectivePanel =
+      surfaceAlpha < 1 ? compositeOver(withAlpha(opaquePanel, surfaceAlpha), resolvedBg) : opaquePanel;
+    const sealSoftBg = compositeOver(sealSoft, effectivePanel);
+    sealText = ensureContrast(sealText, effectivePanel, 4.6, goal);
+    sealText = ensureContrast(sealText, sealSoftBg, 4.6, goal);
+  }
+  return sealText;
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..');
@@ -236,6 +262,8 @@ function buildTokensCss() {
     const darkPalette = resolvePaletteConfig(id, { isDark: true });
     const lightTokens = computePaletteTokens(lightPalette, false);
     const darkTokens = computePaletteTokens(darkPalette, true);
+    lightTokens['--he-seal-text'] = calibrateSealTextAcrossTextures(lightPalette, lightTokens, false);
+    darkTokens['--he-seal-text'] = calibrateSealTextAcrossTextures(darkPalette, darkTokens, true);
 
     const idsForSel = [id, ...(legacyByCanonical[id] || [])];
     const attrSelectors = idsForSel.flatMap((key) => [

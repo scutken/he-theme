@@ -720,7 +720,7 @@
   --he-accent: #92281F;
   --he-on-accent: #ffffff;
   --he-seal: #3b6e5c;
-  --he-seal-text: #3b6e5c;
+  --he-seal-text: #3a6959;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(59, 110, 92, 0.12);
   --he-aura: rgba(194, 65, 54, 0.18);
@@ -745,7 +745,7 @@
     --he-accent: #F29086;
     --he-on-accent: #1c1917;
     --he-seal: #75978b;
-    --he-seal-text: #87a59a;
+    --he-seal-text: #8daa9f;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(117, 151, 139, 0.2);
     --he-aura: rgba(194, 65, 54, 0.19);
@@ -770,7 +770,7 @@
   --he-accent: #F29086;
   --he-on-accent: #1c1917;
   --he-seal: #75978b;
-  --he-seal-text: #87a59a;
+  --he-seal-text: #8daa9f;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(117, 151, 139, 0.2);
   --he-aura: rgba(194, 65, 54, 0.19);
@@ -796,7 +796,7 @@
   --he-accent: #8E430F;
   --he-on-accent: #ffffff;
   --he-seal: #3f6b80;
-  --he-seal-text: #3f6b80;
+  --he-seal-text: #3e677c;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(63, 107, 128, 0.12);
   --he-aura: rgba(216, 122, 56, 0.18);
@@ -821,7 +821,7 @@
     --he-accent: #F5B07A;
     --he-on-accent: #1c1917;
     --he-seal: #7795a5;
-    --he-seal-text: #89a3b1;
+    --he-seal-text: #90a9b6;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(119, 149, 165, 0.2);
     --he-aura: rgba(216, 122, 56, 0.19);
@@ -846,7 +846,7 @@
   --he-accent: #F5B07A;
   --he-on-accent: #1c1917;
   --he-seal: #7795a5;
-  --he-seal-text: #89a3b1;
+  --he-seal-text: #90a9b6;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(119, 149, 165, 0.2);
   --he-aura: rgba(216, 122, 56, 0.19);
@@ -897,7 +897,7 @@
     --he-accent: #F3D175;
     --he-on-accent: #1c1917;
     --he-seal: #6f8ba1;
-    --he-seal-text: #88a0b2;
+    --he-seal-text: #91a8b8;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(111, 139, 161, 0.2);
     --he-aura: rgba(223, 176, 58, 0.19);
@@ -922,7 +922,7 @@
   --he-accent: #F3D175;
   --he-on-accent: #1c1917;
   --he-seal: #6f8ba1;
-  --he-seal-text: #88a0b2;
+  --he-seal-text: #91a8b8;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(111, 139, 161, 0.2);
   --he-aura: rgba(223, 176, 58, 0.19);
@@ -973,7 +973,7 @@
     --he-accent: #90CEAB;
     --he-on-accent: #1c1917;
     --he-seal: #9586a7;
-    --he-seal-text: #a699b5;
+    --he-seal-text: #ada2bb;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(149, 134, 167, 0.2);
     --he-aura: rgba(91, 154, 118, 0.19);
@@ -998,7 +998,7 @@
   --he-accent: #90CEAB;
   --he-on-accent: #1c1917;
   --he-seal: #9586a7;
-  --he-seal-text: #a699b5;
+  --he-seal-text: #ada2bb;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(149, 134, 167, 0.2);
   --he-aura: rgba(91, 154, 118, 0.19);
@@ -1024,7 +1024,7 @@
   --he-accent: #235966;
   --he-on-accent: #ffffff;
   --he-seal: #8c6848;
-  --he-seal-text: #816043;
+  --he-seal-text: #7d5e41;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(140, 104, 72, 0.12);
   --he-aura: rgba(114, 178, 190, 0.18);
@@ -1049,7 +1049,7 @@
     --he-accent: #96D0DC;
     --he-on-accent: #1c1917;
     --he-seal: #ac937e;
-    --he-seal-text: #b39d89;
+    --he-seal-text: #bba895;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(172, 147, 126, 0.2);
     --he-aura: rgba(114, 178, 190, 0.19);
@@ -1074,7 +1074,7 @@
   --he-accent: #96D0DC;
   --he-on-accent: #1c1917;
   --he-seal: #ac937e;
-  --he-seal-text: #b39d89;
+  --he-seal-text: #bba895;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(172, 147, 126, 0.2);
   --he-aura: rgba(114, 178, 190, 0.19);
@@ -1100,7 +1100,7 @@
   --he-accent: #224166;
   --he-on-accent: #ffffff;
   --he-seal: #4b7d6a;
-  --he-seal-text: #456f5f;
+  --he-seal-text: #43695b;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(75, 125, 106, 0.12);
   --he-aura: rgba(63, 106, 154, 0.18);
@@ -1125,7 +1125,7 @@
     --he-accent: #97BCE3;
     --he-on-accent: #1c1917;
     --he-seal: #80a295;
-    --he-seal-text: #88a89c;
+    --he-seal-text: #91afa3;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(128, 162, 149, 0.2);
     --he-aura: rgba(63, 106, 154, 0.19);
@@ -1150,7 +1150,7 @@
   --he-accent: #97BCE3;
   --he-on-accent: #1c1917;
   --he-seal: #80a295;
-  --he-seal-text: #88a89c;
+  --he-seal-text: #91afa3;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(128, 162, 149, 0.2);
   --he-aura: rgba(63, 106, 154, 0.19);
@@ -1176,7 +1176,7 @@
   --he-accent: #533666;
   --he-on-accent: #ffffff;
   --he-seal: #467b78;
-  --he-seal-text: #406e6d;
+  --he-seal-text: #3e6968;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(70, 123, 120, 0.12);
   --he-aura: rgba(139, 103, 158, 0.18);
@@ -1201,7 +1201,7 @@
     --he-accent: #C6A9D8;
     --he-on-accent: #1c1917;
     --he-seal: #7da09f;
-    --he-seal-text: #87a8a7;
+    --he-seal-text: #8faead;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(125, 160, 159, 0.2);
     --he-aura: rgba(139, 103, 158, 0.19);
@@ -1226,7 +1226,7 @@
   --he-accent: #C6A9D8;
   --he-on-accent: #1c1917;
   --he-seal: #7da09f;
-  --he-seal-text: #87a8a7;
+  --he-seal-text: #8faead;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(125, 160, 159, 0.2);
   --he-aura: rgba(139, 103, 158, 0.19);
@@ -1252,7 +1252,7 @@
   --he-accent: #384248;
   --he-on-accent: #ffffff;
   --he-seal: #b83d32;
-  --he-seal-text: #b33c31;
+  --he-seal-text: #b23c31;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(184, 61, 50, 0.12);
   --he-aura: rgba(234, 236, 233, 0.18);
@@ -1328,7 +1328,7 @@
   --he-accent: #7E5908;
   --he-on-accent: #ffffff;
   --he-seal: #3e7a5b;
-  --he-seal-text: #3b7155;
+  --he-seal-text: #3a6e54;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(62, 122, 91, 0.12);
   --he-aura: rgba(233, 195, 88, 0.18);
@@ -1353,7 +1353,7 @@
     --he-accent: #F5DA84;
     --he-on-accent: #1c1917;
     --he-seal: #78a08a;
-    --he-seal-text: #84a994;
+    --he-seal-text: #92b39f;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(120, 160, 138, 0.2);
     --he-aura: rgba(233, 195, 88, 0.19);
@@ -1378,7 +1378,7 @@
   --he-accent: #F5DA84;
   --he-on-accent: #1c1917;
   --he-seal: #78a08a;
-  --he-seal-text: #84a994;
+  --he-seal-text: #92b39f;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(120, 160, 138, 0.2);
   --he-aura: rgba(233, 195, 88, 0.19);
@@ -1404,7 +1404,7 @@
   --he-accent: #285E2E;
   --he-on-accent: #ffffff;
   --he-seal: #4b7296;
-  --he-seal-text: #466a8b;
+  --he-seal-text: #456787;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(75, 114, 150, 0.12);
   --he-aura: rgba(139, 196, 138, 0.18);
@@ -1429,7 +1429,7 @@
     --he-accent: #A0D9A2;
     --he-on-accent: #1c1917;
     --he-seal: #7f9ab5;
-    --he-seal-text: #8ba4bc;
+    --he-seal-text: #9ab0c4;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(127, 154, 181, 0.2);
     --he-aura: rgba(139, 196, 138, 0.19);
@@ -1454,7 +1454,7 @@
   --he-accent: #A0D9A2;
   --he-on-accent: #1c1917;
   --he-seal: #7f9ab5;
-  --he-seal-text: #8ba4bc;
+  --he-seal-text: #9ab0c4;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(127, 154, 181, 0.2);
   --he-aura: rgba(139, 196, 138, 0.19);
@@ -1480,7 +1480,7 @@
   --he-accent: #963046;
   --he-on-accent: #ffffff;
   --he-seal: #3e7a5d;
-  --he-seal-text: #3b7157;
+  --he-seal-text: #3a6d55;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(62, 122, 93, 0.12);
   --he-aura: rgba(234, 140, 157, 0.18);
@@ -1505,7 +1505,7 @@
     --he-accent: #F7AEBC;
     --he-on-accent: #1c1917;
     --he-seal: #78a08c;
-    --he-seal-text: #84a996;
+    --he-seal-text: #8db09e;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(120, 160, 140, 0.2);
     --he-aura: rgba(234, 140, 157, 0.19);
@@ -1530,7 +1530,7 @@
   --he-accent: #F7AEBC;
   --he-on-accent: #1c1917;
   --he-seal: #78a08c;
-  --he-seal-text: #84a996;
+  --he-seal-text: #8db09e;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(120, 160, 140, 0.2);
   --he-aura: rgba(234, 140, 157, 0.19);
@@ -1556,7 +1556,7 @@
   --he-accent: #24547A;
   --he-on-accent: #ffffff;
   --he-seal: #8f6291;
-  --he-seal-text: #825983;
+  --he-seal-text: #7d577e;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(143, 98, 145, 0.12);
   --he-aura: rgba(122, 174, 214, 0.18);
@@ -1581,7 +1581,7 @@
     --he-accent: #9ECCEE;
     --he-on-accent: #1c1917;
     --he-seal: #af8fb1;
-    --he-seal-text: #b698b8;
+    --he-seal-text: #bfa3bf;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(175, 143, 177, 0.2);
     --he-aura: rgba(122, 174, 214, 0.19);
@@ -1606,7 +1606,7 @@
   --he-accent: #9ECCEE;
   --he-on-accent: #1c1917;
   --he-seal: #af8fb1;
-  --he-seal-text: #b698b8;
+  --he-seal-text: #bfa3bf;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(175, 143, 177, 0.2);
   --he-aura: rgba(122, 174, 214, 0.19);
@@ -1632,7 +1632,7 @@
   --he-accent: #255942;
   --he-on-accent: #ffffff;
   --he-seal: #b64f5e;
-  --he-seal-text: #a44956;
+  --he-seal-text: #9e4754;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(182, 79, 94, 0.12);
   --he-aura: rgba(109, 168, 139, 0.18);
@@ -1657,7 +1657,7 @@
     --he-accent: #94D1B4;
     --he-on-accent: #1c1917;
     --he-seal: #ce858c;
-    --he-seal-text: #d38f95;
+    --he-seal-text: #d7999e;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(206, 133, 140, 0.2);
     --he-aura: rgba(109, 168, 139, 0.19);
@@ -1682,7 +1682,7 @@
   --he-accent: #94D1B4;
   --he-on-accent: #1c1917;
   --he-seal: #ce858c;
-  --he-seal-text: #d38f95;
+  --he-seal-text: #d7999e;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(206, 133, 140, 0.2);
   --he-aura: rgba(109, 168, 139, 0.19);
@@ -1708,7 +1708,7 @@
   --he-accent: #593E70;
   --he-on-accent: #ffffff;
   --he-seal: #457d69;
-  --he-seal-text: #40705f;
+  --he-seal-text: #3f6b5c;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(69, 125, 105, 0.12);
   --he-aura: rgba(160, 132, 181, 0.18);
@@ -1733,7 +1733,7 @@
     --he-accent: #CCB4DF;
     --he-on-accent: #1c1917;
     --he-seal: #7ca294;
-    --he-seal-text: #85a99b;
+    --he-seal-text: #91b1a5;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(124, 162, 148, 0.2);
     --he-aura: rgba(160, 132, 181, 0.19);
@@ -1758,7 +1758,7 @@
   --he-accent: #CCB4DF;
   --he-on-accent: #1c1917;
   --he-seal: #7ca294;
-  --he-seal-text: #85a99b;
+  --he-seal-text: #91b1a5;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(124, 162, 148, 0.2);
   --he-aura: rgba(160, 132, 181, 0.19);
@@ -1784,7 +1784,7 @@
   --he-accent: #7E5104;
   --he-on-accent: #ffffff;
   --he-seal: #386f66;
-  --he-seal-text: #386f66;
+  --he-seal-text: #376c64;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(56, 111, 102, 0.12);
   --he-aura: rgba(234, 185, 62, 0.18);
@@ -1809,7 +1809,7 @@
     --he-accent: #F7D474;
     --he-on-accent: #1c1917;
     --he-seal: #739892;
-    --he-seal-text: #85a59f;
+    --he-seal-text: #92afaa;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(115, 152, 146, 0.2);
     --he-aura: rgba(234, 185, 62, 0.19);
@@ -1834,7 +1834,7 @@
   --he-accent: #F7D474;
   --he-on-accent: #1c1917;
   --he-seal: #739892;
-  --he-seal-text: #85a59f;
+  --he-seal-text: #92afaa;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(115, 152, 146, 0.2);
   --he-aura: rgba(234, 185, 62, 0.19);
@@ -1860,7 +1860,7 @@
   --he-accent: #9C3018;
   --he-on-accent: #ffffff;
   --he-seal: #3f7258;
-  --he-seal-text: #3e7057;
+  --he-seal-text: #3c6a53;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(63, 114, 88, 0.12);
   --he-aura: rgba(224, 98, 67, 0.18);
@@ -1885,7 +1885,7 @@
     --he-accent: #F69A82;
     --he-on-accent: #1c1917;
     --he-seal: #779a88;
-    --he-seal-text: #88a796;
+    --he-seal-text: #8eab9b;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(119, 154, 136, 0.2);
     --he-aura: rgba(224, 98, 67, 0.19);
@@ -1910,7 +1910,7 @@
   --he-accent: #F69A82;
   --he-on-accent: #1c1917;
   --he-seal: #779a88;
-  --he-seal-text: #88a796;
+  --he-seal-text: #8eab9b;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(119, 154, 136, 0.2);
   --he-aura: rgba(224, 98, 67, 0.19);
@@ -1961,7 +1961,7 @@
     --he-accent: #F0CA88;
     --he-on-accent: #1c1917;
     --he-seal: #7591a7;
-    --he-seal-text: #8aa1b4;
+    --he-seal-text: #94a9ba;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(117, 145, 167, 0.2);
     --he-aura: rgba(216, 164, 82, 0.19);
@@ -1986,7 +1986,7 @@
   --he-accent: #F0CA88;
   --he-on-accent: #1c1917;
   --he-seal: #7591a7;
-  --he-seal-text: #8aa1b4;
+  --he-seal-text: #94a9ba;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(117, 145, 167, 0.2);
   --he-aura: rgba(216, 164, 82, 0.19);
@@ -2012,7 +2012,7 @@
   --he-accent: #205363;
   --he-on-accent: #ffffff;
   --he-seal: #7a5b8f;
-  --he-seal-text: #795a8e;
+  --he-seal-text: #745689;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(122, 91, 143, 0.12);
   --he-aura: rgba(75, 138, 158, 0.18);
@@ -2037,7 +2037,7 @@
     --he-accent: #8AC3D4;
     --he-on-accent: #1c1917;
     --he-seal: #9f8ab0;
-    --he-seal-text: #ab99ba;
+    --he-seal-text: #b1a1bf;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(159, 138, 176, 0.2);
     --he-aura: rgba(75, 138, 158, 0.19);
@@ -2062,7 +2062,7 @@
   --he-accent: #8AC3D4;
   --he-on-accent: #1c1917;
   --he-seal: #9f8ab0;
-  --he-seal-text: #ab99ba;
+  --he-seal-text: #b1a1bf;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(159, 138, 176, 0.2);
   --he-aura: rgba(75, 138, 158, 0.19);
@@ -2088,7 +2088,7 @@
   --he-accent: #4C3D70;
   --he-on-accent: #ffffff;
   --he-seal: #3d7872;
-  --he-seal-text: #3a6f6a;
+  --he-seal-text: #386a66;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(61, 120, 114, 0.12);
   --he-aura: rgba(141, 123, 176, 0.18);
@@ -2113,7 +2113,7 @@
     --he-accent: #C2B3E0;
     --he-on-accent: #1c1917;
     --he-seal: #779e9a;
-    --he-seal-text: #84a8a4;
+    --he-seal-text: #8daeaa;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(119, 158, 154, 0.2);
     --he-aura: rgba(141, 123, 176, 0.19);
@@ -2138,7 +2138,7 @@
   --he-accent: #C2B3E0;
   --he-on-accent: #1c1917;
   --he-seal: #779e9a;
-  --he-seal-text: #84a8a4;
+  --he-seal-text: #8daeaa;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(119, 158, 154, 0.2);
   --he-aura: rgba(141, 123, 176, 0.19);
@@ -2164,7 +2164,7 @@
   --he-accent: #26353F;
   --he-on-accent: #ffffff;
   --he-seal: #a88228;
-  --he-seal-text: #816426;
+  --he-seal-text: #785e25;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(168, 130, 40, 0.12);
   --he-aura: rgba(61, 78, 89, 0.18);
@@ -2189,7 +2189,7 @@
     --he-accent: #B2C7D4;
     --he-on-accent: #1c1917;
     --he-seal: #c0a672;
-    --he-seal-text: #c0a672;
+    --he-seal-text: #c0a773;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(192, 166, 114, 0.2);
     --he-aura: rgba(61, 78, 89, 0.19);
@@ -2214,7 +2214,7 @@
   --he-accent: #B2C7D4;
   --he-on-accent: #1c1917;
   --he-seal: #c0a672;
-  --he-seal-text: #c0a672;
+  --he-seal-text: #c0a773;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(192, 166, 114, 0.2);
   --he-aura: rgba(61, 78, 89, 0.19);
@@ -2240,7 +2240,7 @@
   --he-accent: #355935;
   --he-on-accent: #ffffff;
   --he-seal: #466d8a;
-  --he-seal-text: #456a87;
+  --he-seal-text: #446683;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(70, 109, 138, 0.12);
   --he-aura: rgba(125, 163, 125, 0.18);
@@ -2265,7 +2265,7 @@
     --he-accent: #ABD0AB;
     --he-on-accent: #1c1917;
     --he-seal: #7b96ac;
-    --he-seal-text: #8ba3b6;
+    --he-seal-text: #96adbd;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(123, 150, 172, 0.2);
     --he-aura: rgba(125, 163, 125, 0.19);
@@ -2290,7 +2290,7 @@
   --he-accent: #ABD0AB;
   --he-on-accent: #1c1917;
   --he-seal: #7b96ac;
-  --he-seal-text: #8ba3b6;
+  --he-seal-text: #96adbd;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(123, 150, 172, 0.2);
   --he-aura: rgba(125, 163, 125, 0.19);
@@ -2316,7 +2316,7 @@
   --he-accent: #295070;
   --he-on-accent: #ffffff;
   --he-seal: #527862;
-  --he-seal-text: #4c6e5a;
+  --he-seal-text: #4a6a57;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(82, 120, 98, 0.12);
   --he-aura: rgba(110, 153, 189, 0.18);
@@ -2341,7 +2341,7 @@
     --he-accent: #A0C5E3;
     --he-on-accent: #1c1917;
     --he-seal: #839e8f;
-    --he-seal-text: #8ea799;
+    --he-seal-text: #98afa2;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(131, 158, 143, 0.2);
     --he-aura: rgba(110, 153, 189, 0.19);
@@ -2366,7 +2366,7 @@
   --he-accent: #A0C5E3;
   --he-on-accent: #1c1917;
   --he-seal: #839e8f;
-  --he-seal-text: #8ea799;
+  --he-seal-text: #98afa2;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(131, 158, 143, 0.2);
   --he-aura: rgba(110, 153, 189, 0.19);
@@ -2417,7 +2417,7 @@
     --he-accent: #F2D37D;
     --he-on-accent: #1c1917;
     --he-seal: #7691a5;
-    --he-seal-text: #8aa2b3;
+    --he-seal-text: #94abb9;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(118, 145, 165, 0.2);
     --he-aura: rgba(223, 180, 69, 0.19);
@@ -2442,7 +2442,7 @@
   --he-accent: #F2D37D;
   --he-on-accent: #1c1917;
   --he-seal: #7691a5;
-  --he-seal-text: #8aa2b3;
+  --he-seal-text: #94abb9;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(118, 145, 165, 0.2);
   --he-aura: rgba(223, 180, 69, 0.19);
@@ -2468,7 +2468,7 @@
   --he-accent: #824018;
   --he-on-accent: #ffffff;
   --he-seal: #467360;
-  --he-seal-text: #446f5d;
+  --he-seal-text: #426b5a;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(70, 115, 96, 0.12);
   --he-aura: rgba(212, 130, 78, 0.18);
@@ -2493,7 +2493,7 @@
     --he-accent: #F2B288;
     --he-on-accent: #1c1917;
     --he-seal: #7b9b8e;
-    --he-seal-text: #8aa69b;
+    --he-seal-text: #91aca1;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(123, 155, 142, 0.2);
     --he-aura: rgba(212, 130, 78, 0.19);
@@ -2518,7 +2518,7 @@
   --he-accent: #F2B288;
   --he-on-accent: #1c1917;
   --he-seal: #7b9b8e;
-  --he-seal-text: #8aa69b;
+  --he-seal-text: #91aca1;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(123, 155, 142, 0.2);
   --he-aura: rgba(212, 130, 78, 0.19);
@@ -2544,7 +2544,7 @@
   --he-accent: #8A2F21;
   --he-on-accent: #ffffff;
   --he-seal: #436b7d;
-  --he-seal-text: #436b7d;
+  --he-seal-text: #416677;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(67, 107, 125, 0.12);
   --he-aura: rgba(201, 91, 74, 0.18);
@@ -2569,7 +2569,7 @@
     --he-accent: #F09A8C;
     --he-on-accent: #1c1917;
     --he-seal: #7995a3;
-    --he-seal-text: #8aa3af;
+    --he-seal-text: #8ea7b2;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(121, 149, 163, 0.2);
     --he-aura: rgba(201, 91, 74, 0.19);
@@ -2594,7 +2594,7 @@
   --he-accent: #F09A8C;
   --he-on-accent: #1c1917;
   --he-seal: #7995a3;
-  --he-seal-text: #8aa3af;
+  --he-seal-text: #8ea7b2;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(121, 149, 163, 0.2);
   --he-aura: rgba(201, 91, 74, 0.19);
@@ -2645,7 +2645,7 @@
     --he-accent: #EB8F7A;
     --he-on-accent: #1c1917;
     --he-seal: #8782a1;
-    --he-seal-text: #9d9ab3;
+    --he-seal-text: #a09eb6;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(135, 130, 161, 0.2);
     --he-aura: rgba(184, 71, 47, 0.19);
@@ -2670,7 +2670,7 @@
   --he-accent: #EB8F7A;
   --he-on-accent: #1c1917;
   --he-seal: #8782a1;
-  --he-seal-text: #9d9ab3;
+  --he-seal-text: #a09eb6;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(135, 130, 161, 0.2);
   --he-aura: rgba(184, 71, 47, 0.19);
@@ -2721,7 +2721,7 @@
     --he-accent: #E8B976;
     --he-on-accent: #1c1917;
     --he-seal: #748e9f;
-    --he-seal-text: #8aa0af;
+    --he-seal-text: #92a6b4;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(116, 142, 159, 0.2);
     --he-aura: rgba(190, 134, 56, 0.19);
@@ -2746,7 +2746,7 @@
   --he-accent: #E8B976;
   --he-on-accent: #1c1917;
   --he-seal: #748e9f;
-  --he-seal-text: #8aa0af;
+  --he-seal-text: #92a6b4;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(116, 142, 159, 0.2);
   --he-aura: rgba(190, 134, 56, 0.19);
@@ -2797,7 +2797,7 @@
     --he-accent: #B5D3DC;
     --he-on-accent: #1c1917;
     --he-seal: #9586a7;
-    --he-seal-text: #a699b5;
+    --he-seal-text: #b1a5bd;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(149, 134, 167, 0.2);
     --he-aura: rgba(157, 187, 196, 0.19);
@@ -2822,7 +2822,7 @@
   --he-accent: #B5D3DC;
   --he-on-accent: #1c1917;
   --he-seal: #9586a7;
-  --he-seal-text: #a699b5;
+  --he-seal-text: #b1a5bd;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(149, 134, 167, 0.2);
   --he-aura: rgba(157, 187, 196, 0.19);
@@ -2873,7 +2873,7 @@
     --he-accent: #D6E3EC;
     --he-on-accent: #1c1917;
     --he-seal: #7591a5;
-    --he-seal-text: #8aa1b3;
+    --he-seal-text: #9db1c0;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(117, 145, 165, 0.2);
     --he-aura: rgba(220, 228, 232, 0.19);
@@ -2898,7 +2898,7 @@
   --he-accent: #D6E3EC;
   --he-on-accent: #1c1917;
   --he-seal: #7591a5;
-  --he-seal-text: #8aa1b3;
+  --he-seal-text: #9db1c0;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(117, 145, 165, 0.2);
   --he-aura: rgba(220, 228, 232, 0.19);
@@ -2924,7 +2924,7 @@
   --he-accent: #234061;
   --he-on-accent: #ffffff;
   --he-seal: #b84438;
-  --he-seal-text: #ae4136;
+  --he-seal-text: #a33f34;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(184, 68, 56, 0.12);
   --he-aura: rgba(63, 98, 136, 0.18);
@@ -2949,7 +2949,7 @@
     --he-accent: #9ABBE0;
     --he-on-accent: #1c1917;
     --he-seal: #d07f74;
-    --he-seal-text: #d68d82;
+    --he-seal-text: #d99388;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(208, 127, 116, 0.2);
     --he-aura: rgba(63, 98, 136, 0.19);
@@ -2974,7 +2974,7 @@
   --he-accent: #9ABBE0;
   --he-on-accent: #1c1917;
   --he-seal: #d07f74;
-  --he-seal-text: #d68d82;
+  --he-seal-text: #d99388;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(208, 127, 116, 0.2);
   --he-aura: rgba(63, 98, 136, 0.19);
@@ -3025,7 +3025,7 @@
     --he-accent: #9BC4D4;
     --he-on-accent: #1c1917;
     --he-seal: #9684a5;
-    --he-seal-text: #a798b4;
+    --he-seal-text: #ada0ba;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(150, 132, 165, 0.2);
     --he-aura: rgba(84, 127, 144, 0.19);
@@ -3050,7 +3050,7 @@
   --he-accent: #9BC4D4;
   --he-on-accent: #1c1917;
   --he-seal: #9684a5;
-  --he-seal-text: #a798b4;
+  --he-seal-text: #ada0ba;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(150, 132, 165, 0.2);
   --he-aura: rgba(84, 127, 144, 0.19);
@@ -3076,7 +3076,7 @@
   --he-accent: #4A3159;
   --he-on-accent: #ffffff;
   --he-seal: #3b7268;
-  --he-seal-text: #3a6f66;
+  --he-seal-text: #386961;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(59, 114, 104, 0.12);
   --he-aura: rgba(109, 82, 125, 0.18);
@@ -3101,7 +3101,7 @@
     --he-accent: #BEA5D1;
     --he-on-accent: #1c1917;
     --he-seal: #759a93;
-    --he-seal-text: #86a6a0;
+    --he-seal-text: #8daba5;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(117, 154, 147, 0.2);
     --he-aura: rgba(109, 82, 125, 0.19);
@@ -3126,7 +3126,7 @@
   --he-accent: #BEA5D1;
   --he-on-accent: #1c1917;
   --he-seal: #759a93;
-  --he-seal-text: #86a6a0;
+  --he-seal-text: #8daba5;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(117, 154, 147, 0.2);
   --he-aura: rgba(109, 82, 125, 0.19);
@@ -3152,7 +3152,7 @@
   --he-accent: #961D15;
   --he-on-accent: #ffffff;
   --he-seal: #d8a236;
-  --he-seal-text: #85662d;
+  --he-seal-text: #7e602c;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(216, 162, 54, 0.12);
   --he-aura: rgba(200, 50, 40, 0.18);
@@ -3228,7 +3228,7 @@
   --he-accent: #8A4A05;
   --he-on-accent: #ffffff;
   --he-seal: #c44032;
-  --he-seal-text: #b33d30;
+  --he-seal-text: #ac3c2f;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(196, 64, 50, 0.12);
   --he-aura: rgba(227, 148, 52, 0.18);
@@ -3253,7 +3253,7 @@
     --he-accent: #FAC373;
     --he-on-accent: #1c1917;
     --he-seal: #d97e71;
-    --he-seal-text: #de8a7d;
+    --he-seal-text: #e29488;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(217, 126, 113, 0.2);
     --he-aura: rgba(227, 148, 52, 0.19);
@@ -3278,7 +3278,7 @@
   --he-accent: #FAC373;
   --he-on-accent: #1c1917;
   --he-seal: #d97e71;
-  --he-seal-text: #de8a7d;
+  --he-seal-text: #e29488;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(217, 126, 113, 0.2);
   --he-aura: rgba(227, 148, 52, 0.19);
@@ -3304,7 +3304,7 @@
   --he-accent: #21543B;
   --he-on-accent: #ffffff;
   --he-seal: #d49830;
-  --he-seal-text: #87642a;
+  --he-seal-text: #816029;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(212, 152, 48, 0.12);
   --he-aura: rgba(78, 142, 110, 0.18);
@@ -3380,7 +3380,7 @@
   --he-accent: #785708;
   --he-on-accent: #ffffff;
   --he-seal: #5c80a3;
-  --he-seal-text: #4e6a86;
+  --he-seal-text: #4c6883;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(92, 128, 163, 0.12);
   --he-aura: rgba(223, 188, 88, 0.18);
@@ -3405,7 +3405,7 @@
     --he-accent: #F5DC8E;
     --he-on-accent: #1c1917;
     --he-seal: #8aa3be;
-    --he-seal-text: #8da6c0;
+    --he-seal-text: #99b1c8;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(138, 163, 190, 0.2);
     --he-aura: rgba(223, 188, 88, 0.19);
@@ -3430,7 +3430,7 @@
   --he-accent: #F5DC8E;
   --he-on-accent: #1c1917;
   --he-seal: #8aa3be;
-  --he-seal-text: #8da6c0;
+  --he-seal-text: #99b1c8;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(138, 163, 190, 0.2);
   --he-aura: rgba(223, 188, 88, 0.19);
@@ -3456,7 +3456,7 @@
   --he-accent: #1A5751;
   --he-on-accent: #ffffff;
   --he-seal: #c88e38;
-  --he-seal-text: #88622e;
+  --he-seal-text: #825e2d;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(200, 142, 56, 0.12);
   --he-aura: rgba(59, 138, 130, 0.18);
@@ -3532,7 +3532,7 @@
   --he-accent: #295D66;
   --he-on-accent: #ffffff;
   --he-seal: #c24a3e;
-  --he-seal-text: #ac4439;
+  --he-seal-text: #a74338;
   --he-on-seal: #ffffff;
   --he-seal-soft: rgba(194, 74, 62, 0.12);
   --he-aura: rgba(132, 183, 191, 0.18);
@@ -3557,7 +3557,7 @@
     --he-accent: #A8D6DD;
     --he-on-accent: #1c1917;
     --he-seal: #d78378;
-    --he-seal-text: #db8d82;
+    --he-seal-text: #e09a8f;
     --he-on-seal: #11100f;
     --he-seal-soft: rgba(215, 131, 120, 0.2);
     --he-aura: rgba(132, 183, 191, 0.19);
@@ -3582,7 +3582,7 @@
   --he-accent: #A8D6DD;
   --he-on-accent: #1c1917;
   --he-seal: #d78378;
-  --he-seal-text: #db8d82;
+  --he-seal-text: #e09a8f;
   --he-on-seal: #11100f;
   --he-seal-soft: rgba(215, 131, 120, 0.2);
   --he-aura: rgba(132, 183, 191, 0.19);
