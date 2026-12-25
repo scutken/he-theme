@@ -73,7 +73,7 @@ he-theme/
 ### 安装
 
 ```bash
-npm install github:scutken/he-theme#v0.2.0
+npm install github:scutken/he-theme#v0.3.0
 ```
 
 ### 纯 CSS（零 JS）

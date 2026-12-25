@@ -1,6 +1,6 @@
 {
   "name": "@heshe/theme",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "合社主题系统：中国风 + 二十四节气，CSS 优先、零依赖、兼容 uTools / 原生 / Vue / Svelte",
   "type": "module",
   "sideEffects": [
