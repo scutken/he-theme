@@ -1,4 +1,4 @@
-import type { ColorMode, TextureId, ThemeDefinition, ThemeManager, ThemeState } from './index.js';
+import type { ColorMode, MotionLevel, TextureId, ThemeDefinition, ThemeManager, ThemeState } from './index.js';
 
 export interface SvelteThemeStore {
   manager: ThemeManager;
@@ -8,6 +8,8 @@ export interface SvelteThemeStore {
   setMode(mode: ColorMode, opts?: { persist?: boolean }): ThemeState;
   toggleMode(): ThemeState;
   setTexture(texture: TextureId, opts?: { persist?: boolean }): ThemeState;
+  setMotion(motion: MotionLevel | boolean | 'on', opts?: { persist?: boolean }): ThemeState;
+  toggleMotion(): ThemeState;
   setPalette(id: string, opts?: { persist?: boolean }): ThemeState;
   setPreview(id: string | null): ThemeState;
   clearPreview(): ThemeState;

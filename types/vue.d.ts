@@ -2,10 +2,12 @@ import type { ComputedRef, ShallowRef, Plugin } from 'vue';
 import type {
   ColorMode,
   DisplayPaletteItem,
+  MotionLevel,
   ResolvedColorMode,
   ResolvedPalette,
   SolarPaletteItem,
   SolarSeasonGroup,
+  StaticPaletteDefinition,
   TextureDefinition,
   TextureId,
   ThemeDefinition,
@@ -29,19 +31,25 @@ export interface UseThemeReturn {
   isDark: ComputedRef<boolean>;
   texture: ComputedRef<TextureId>;
   textures: ComputedRef<readonly TextureDefinition[]>;
+  motion: ComputedRef<MotionLevel>;
   tone: ComputedRef<ToneId>;
   paletteId: ComputedRef<string>;
   previewPaletteId: ComputedRef<string | null>;
   activePalette: ComputedRef<Readonly<ResolvedPalette>>;
   savedPalette: ComputedRef<Readonly<ResolvedPalette>>;
+  autoPalette: ComputedRef<Readonly<ResolvedPalette>>;
   palettes: ComputedRef<readonly DisplayPaletteItem[]>;
   solarPalettes: ComputedRef<readonly SolarPaletteItem[]>;
   solarPalettesBySeason: ComputedRef<readonly SolarSeasonGroup[]>;
+  festivalPalettes: ComputedRef<readonly StaticPaletteDefinition[]>;
+  easterPalettes: ComputedRef<readonly StaticPaletteDefinition[]>;
   solarTerm: ComputedRef<string>;
   tokens: ComputedRef<Readonly<Record<string, string>>>;
   setMode(mode: ColorMode, opts?: { persist?: boolean }): ThemeState;
   toggleMode(): ThemeState;
   setTexture(texture: TextureId, opts?: { persist?: boolean }): ThemeState;
+  setMotion(motion: MotionLevel | boolean | 'on', opts?: { persist?: boolean }): ThemeState;
+  toggleMotion(): ThemeState;
   setPalette(id: string, opts?: { persist?: boolean }): ThemeState;
   setPreview(id: string | null): ThemeState;
   clearPreview(): ThemeState;

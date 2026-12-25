@@ -30,6 +30,9 @@ export interface ColorUtils {
   mixColorsOklab(colorA: ColorInput, colorB: ColorInput, t?: number): string;
   withAlpha(color: ColorInput, alpha: number): string;
   relativeLuminance(color: ColorInput): number;
+  contrastRatio(color1: ColorInput, color2: ColorInput): number;
+  compositeOver(fg: ColorInput, bg: ColorInput): string;
+  ensureContrast(fg: ColorInput, bg: ColorInput, minRatio?: number, goalColor?: string | null): string;
   readableOn(color: ColorInput, dark?: string, light?: string, threshold?: number): string;
 }
 
@@ -39,6 +42,7 @@ export interface DeriveTokensContext {
   texture: TextureId;
   textureConfig: TextureDefinition;
   tone: ToneId;
+  motion: MotionLevel;
   palette: ResolvedPalette;
   savedPalette: ResolvedPalette;
   theme: ResolvedPalette;
@@ -51,6 +55,9 @@ export interface DeriveTokensContext {
 export type DisplayPaletteItem = ThemeDefinition & {
   displayName: string;
   solarTerm?: string;
+  phenology?: string;
+  cssId?: string;
+  isFestival?: boolean;
 };
 
 export interface ThemeState {
@@ -67,6 +74,7 @@ export interface ThemeState {
   readonly tone: ToneId;
   readonly activePalette: Readonly<ResolvedPalette>;
   readonly savedPalette: Readonly<ResolvedPalette>;
+  readonly autoPalette: Readonly<ResolvedPalette>;
   readonly solarTerm: string;
   readonly palettes: readonly DisplayPaletteItem[];
   readonly solarPalettes: readonly SolarPaletteItem[];
@@ -110,6 +118,11 @@ export interface ThemeManagerOptions {
   injectCssVars?: boolean;
   syncDarkClass?: boolean;
   resolveSolarTerm?: (date: Date) => string;
+  autoIncludeFestivals?: boolean;
+  resolveFestival?: (date: Date) => string | null;
+  resolveAutoPalette?: ((date: Date) => string | null | undefined) | null;
+  syncTabs?: boolean;
+  autoRefreshOnDayChange?: boolean;
   deriveTokens?: ((ctx: DeriveTokensContext) => Record<string, string> | null | undefined) | null;
   getDate?: () => Date;
 }

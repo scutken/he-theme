@@ -303,3 +303,127 @@ test('bootSnapshotKey writes compact snapshot on real changes and skips preview/
     else globalThis.localStorage = prevLocalStorage;
   }
 });
+
+test('auto mode natively switches traditional festivals, supports custom resolveAutoPalette, and exposes utils', () => {
+  let receivedMotion = null;
+  let hasContrastUtils = false;
+  let currentDate = new Date('2026-02-16T12:00:00+08:00'); // 2026 除夕
+
+  const manager = createThemeManager({
+    storage: createMemoryStorage(),
+    target: createMockElement(),
+    defaultMode: 'light',
+    defaultTexture: 'paper',
+    defaultPalette: 'auto',
+    defaultMotion: 'subtle',
+    getDate: () => currentDate,
+    deriveTokens({ motion, utils }) {
+      receivedMotion = motion;
+      hasContrastUtils =
+        typeof utils.contrastRatio === 'function' &&
+        typeof utils.compositeOver === 'function' &&
+        typeof utils.ensureContrast === 'function';
+      return {};
+    },
+  });
+
+  const eveState = manager.init();
+  assert.equal(eveState.activePalette.id, 'auto');
+  assert.equal(eveState.activePalette.cssId, 'fest-spring');
+  assert.equal(eveState.activePalette.name, '岁朝·朱金');
+  assert.equal(eveState.autoPalette.cssId, 'fest-spring');
+  assert.equal(resolveAtmosphereScene(eveState.activePalette), 'spring');
+  assert.equal(eveState.palettes[0].displayName, '岁朝·朱金');
+  assert.equal(eveState.palettes[0].phenology, '爆竹迎岁朝');
+  assert.equal(eveState.palettes[0].isFestival, true);
+  assert.equal(receivedMotion, 'subtle');
+  assert.equal(hasContrastUtils, true);
+
+  currentDate = new Date('2026-02-24T12:00:00+08:00'); // 正月初八 -> 雨水
+  const afterSpring = manager.refresh();
+  assert.equal(afterSpring.activePalette.cssId, 'solar-yushui');
+  assert.equal(afterSpring.activePalette.name, '雨水·嫩柳绿');
+
+  // Opt-out via autoIncludeFestivals: false
+  const noFestMgr = createThemeManager({
+    storage: createMemoryStorage(),
+    target: createMockElement(),
+    defaultMode: 'light',
+    defaultPalette: 'auto',
+    autoIncludeFestivals: false,
+    getDate: () => new Date('2026-02-16T12:00:00+08:00'),
+  });
+  assert.equal(noFestMgr.init().activePalette.cssId, 'solar-lichun');
+
+  // Custom resolveAutoPalette hook
+  const customMgr = createThemeManager({
+    storage: createMemoryStorage(),
+    target: createMockElement(),
+    defaultMode: 'light',
+    defaultPalette: 'auto',
+    resolveAutoPalette: () => 'easter-ruyao',
+  });
+  const customState = customMgr.init();
+  assert.equal(customState.activePalette.cssId, 'easter-ruyao');
+  assert.equal(customState.activePalette.isDynamic, true);
+
+  // Svelte store exposes setMotion & toggleMotion
+  const store = createThemeStore(manager);
+  assert.equal(store.setMotion('off').motion, 'off');
+  assert.equal(store.toggleMotion().motion, 'ambient');
+
+  manager.destroy();
+  noFestMgr.destroy();
+  customMgr.destroy();
+});
+
+test('manager refreshes on day rollover (visibilitychange) and syncs across tabs (storage event)', () => {
+  const docListeners = new Map();
+  const winListeners = new Map();
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+
+  globalThis.document = {
+    visibilityState: 'visible',
+    documentElement: createMockElement(),
+    addEventListener: (k, fn) => docListeners.set(k, fn),
+    removeEventListener: (k, fn) => { if (docListeners.get(k) === fn) docListeners.delete(k); },
+  };
+  globalThis.window = {
+    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    addEventListener: (k, fn) => winListeners.set(k, fn),
+    removeEventListener: (k, fn) => { if (winListeners.get(k) === fn) winListeners.delete(k); },
+  };
+
+  try {
+    let now = new Date('2026-02-15T12:00:00+08:00');
+    const manager = createThemeManager({
+      storage: createMemoryStorage(),
+      target: globalThis.document.documentElement,
+      defaultMode: 'light',
+      defaultPalette: 'auto',
+      getDate: () => now,
+    });
+    assert.equal(manager.init().activePalette.cssId, 'solar-lichun');
+
+    // Cross midnight into 除夕
+    now = new Date('2026-02-16T08:00:00+08:00');
+    docListeners.get('visibilitychange')?.();
+    assert.equal(manager.getState().activePalette.cssId, 'fest-spring');
+
+    // Cross-tab storage event updates palette & motion without throwing
+    winListeners.get('storage')?.({ key: 'he-palette', newValue: 'zhusha' });
+    assert.equal(manager.getState().paletteId, 'zhusha');
+    winListeners.get('storage')?.({ key: 'he-motion', newValue: 'off' });
+    assert.equal(manager.getState().motion, 'off');
+
+    manager.destroy();
+    assert.equal(docListeners.has('visibilitychange'), false);
+    assert.equal(winListeners.has('storage'), false);
+  } finally {
+    if (prevDoc === undefined) delete globalThis.document;
+    else globalThis.document = prevDoc;
+    if (prevWin === undefined) delete globalThis.window;
+    else globalThis.window = prevWin;
+  }
+});

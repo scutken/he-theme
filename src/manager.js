@@ -16,8 +16,11 @@ import {
   withAlpha,
   readableOn,
   relativeLuminance,
+  contrastRatio,
+  compositeOver,
+  ensureContrast,
 } from './color.js';
-import { getSolarTerm } from './solar-term.js';
+import { getSolarTerm, getBeijingYmd, getTraditionalFestival } from './solar-term.js';
 import {
   BUILTIN_PALETTES,
   SOLAR_TERM_THEMES,
@@ -41,6 +44,9 @@ const COLOR_UTILS = Object.freeze({
   withAlpha,
   readableOn,
   relativeLuminance,
+  contrastRatio,
+  compositeOver,
+  ensureContrast,
 });
 
 const VALID_MODES = new Set(['light', 'dark', 'auto']);
@@ -68,6 +74,11 @@ export function createThemeManager(options = {}) {
     injectCssVars = true,
     syncDarkClass = true,
     resolveSolarTerm = getSolarTerm,
+    autoIncludeFestivals = true,
+    resolveFestival = getTraditionalFestival,
+    resolveAutoPalette = null,
+    syncTabs = true,
+    autoRefreshOnDayChange = true,
     deriveTokens = null,
     getDate = () => new Date(),
   } = options;
@@ -95,6 +106,9 @@ export function createThemeManager(options = {}) {
   let systemDark = false;
   let initialized = false;
   let mediaQuery = null;
+  let lastDayKey = '';
+  let visibilityBound = false;
+  let storageBound = false;
   let appliedCustomKeys = new Set();
   let cachedState = null;
 
@@ -124,10 +138,14 @@ export function createThemeManager(options = {}) {
       palettes: paletteList,
       solarTermThemes,
       resolveSolarTerm,
+      autoIncludeFestivals,
+      resolveFestival,
+      resolveAutoPalette,
       date: now,
     };
 
-    const savedPalette = resolvePaletteConfig(paletteId, resolveOpts);
+    const autoPalette = resolvePaletteConfig('auto', resolveOpts);
+    const savedPalette = paletteId === 'auto' ? autoPalette : resolvePaletteConfig(paletteId, resolveOpts);
     const activePalette =
       transientPalette ||
       (previewPaletteId ? resolvePaletteConfig(previewPaletteId, resolveOpts) : savedPalette);
@@ -136,14 +154,16 @@ export function createThemeManager(options = {}) {
     const effectiveTone = textureConfig.absorbsTone ? activePalette.tone || 'neutral' : 'neutral';
 
     const currentSolarTerm = resolveSolarTerm(now);
-    const dynamicTermMeta = solarTermThemes[currentSolarTerm] || solarTermThemes['立春'];
 
     const displayPalettes = paletteList.map((p) => {
       if (p.dynamic) {
         return {
           ...p,
-          displayName: dynamicTermMeta?.name || p.name,
+          displayName: autoPalette.name || p.name,
+          phenology: autoPalette.phenology || '',
+          cssId: autoPalette.cssId,
           solarTerm: currentSolarTerm,
+          isFestival: Boolean(autoPalette.isFestival),
         };
       }
       const modeName = isDark ? p.darkName || p.name : p.lightName || p.name;
@@ -192,6 +212,7 @@ export function createThemeManager(options = {}) {
 
     const frozenActive = Object.freeze(activePalette);
     const frozenSaved = Object.freeze(savedPalette);
+    const frozenAuto = Object.freeze(autoPalette);
     const frozenPalettes = Object.freeze(displayPalettes);
 
     return Object.freeze({
@@ -208,6 +229,7 @@ export function createThemeManager(options = {}) {
       tone: effectiveTone,
       activePalette: frozenActive,
       savedPalette: frozenSaved,
+      autoPalette: frozenAuto,
       solarTerm: currentSolarTerm,
       palettes: frozenPalettes,
       solarPalettes: SOLAR_PALETTES,
@@ -325,6 +347,54 @@ export function createThemeManager(options = {}) {
     }
   }
 
+  function handleVisibilityChange() {
+    if (typeof document === 'undefined' || document.visibilityState !== 'visible') return;
+    const nextKey = getBeijingYmd(getDate()).key;
+    if (nextKey === lastDayKey) return;
+    lastDayKey = nextKey;
+    if (paletteId === 'auto') {
+      refresh(true);
+    }
+  }
+
+  function handleStorageEvent(event) {
+    if (!event || !event.key) return;
+    const { key, newValue } = event;
+    if (key === keys.mode) {
+      const next = VALID_MODES.has(newValue) ? newValue : defaultMode;
+      if (next !== mode) {
+        mode = next;
+        refresh(true);
+      }
+      return;
+    }
+    if (key === keys.texture) {
+      const next = newValue && textureWhitelist.includes(newValue) ? newValue : safeDefaultTexture;
+      if (next !== texture) {
+        texture = next;
+        refresh(true);
+      }
+      return;
+    }
+    if (key === keys.palette) {
+      const next = normalizePaletteId(newValue || defaultPalette, solarTermThemes);
+      if (next !== paletteId) {
+        paletteId = next;
+        previewPaletteId = null;
+        transientPalette = null;
+        refresh(true);
+      }
+      return;
+    }
+    if (key === keys.motion) {
+      const next = VALID_MOTIONS.has(newValue) ? newValue : defaultMotion;
+      if (next !== motion) {
+        motion = next;
+        refresh(true);
+      }
+    }
+  }
+
   function init() {
     const savedMode = storage.get(keys.mode, defaultMode);
     const savedTexture = storage.get(keys.texture, safeDefaultTexture);
@@ -345,6 +415,7 @@ export function createThemeManager(options = {}) {
     }
 
     systemDark = detectSystemDark();
+    lastDayKey = getBeijingYmd(getDate()).key;
 
     if (!initialized && isBrowser() && typeof window.matchMedia === 'function') {
       mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -353,6 +424,24 @@ export function createThemeManager(options = {}) {
       } else if (typeof mediaQuery.addListener === 'function') {
         mediaQuery.addListener(handleMediaChange);
       }
+    }
+    if (
+      autoRefreshOnDayChange &&
+      !visibilityBound &&
+      typeof document !== 'undefined' &&
+      typeof document.addEventListener === 'function'
+    ) {
+      document.addEventListener('visibilitychange', handleVisibilityChange);
+      visibilityBound = true;
+    }
+    if (
+      syncTabs &&
+      !storageBound &&
+      typeof window !== 'undefined' &&
+      typeof window.addEventListener === 'function'
+    ) {
+      window.addEventListener('storage', handleStorageEvent);
+      storageBound = true;
     }
 
     initialized = true;
@@ -467,6 +556,14 @@ export function createThemeManager(options = {}) {
         mediaQuery.removeListener(handleMediaChange);
       }
       mediaQuery = null;
+    }
+    if (visibilityBound && typeof document !== 'undefined' && typeof document.removeEventListener === 'function') {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      visibilityBound = false;
+    }
+    if (storageBound && typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+      window.removeEventListener('storage', handleStorageEvent);
+      storageBound = false;
     }
     listeners.clear();
     initialized = false;

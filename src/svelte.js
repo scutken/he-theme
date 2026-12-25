@@ -19,6 +19,8 @@ export function createThemeStore(explicitManager) {
     setMode: (mode, opts) => manager.setMode(mode, opts),
     toggleMode: () => manager.toggleMode(),
     setTexture: (texture, opts) => manager.setTexture(texture, opts),
+    setMotion: (motion, opts) => manager.setMotion(motion, opts),
+    toggleMotion: () => manager.toggleMotion(),
     setPalette: (id, opts) => manager.setPalette(id, opts),
     setPreview: (id) => manager.setPreview(id),
     clearPreview: () => manager.clearPreview(),
