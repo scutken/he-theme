@@ -55,6 +55,7 @@ export type ThemeDefinition = StaticPaletteDefinition | DynamicPaletteDefinition
 
 export interface SolarTermThemeConfig {
   slug: string;
+  cssId?: string;
   season: SeasonName;
   tone: ToneId;
   name: string;
@@ -138,6 +139,9 @@ export interface ResolvePaletteOptions {
   themes?: ThemeDefinition[];
   solarTermThemes?: Record<string, SolarTermThemeConfig>;
   resolveSolarTerm?: (date: Date) => string;
+  autoIncludeFestivals?: boolean;
+  resolveFestival?: (date: Date) => string | null;
+  resolveAutoPalette?: ((date: Date) => string | null | undefined) | null;
   date?: Date;
 }
 

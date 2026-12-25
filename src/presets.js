@@ -6,7 +6,7 @@
  * - 可选扩展：4 套传统节日限定色（FESTIVAL_PALETTES）与 2 套隐藏雅色（EASTER_PALETTES）
  */
 
-import { getSolarTerm, getSolarTermSlug, SOLAR_TERMS } from './solar-term.js';
+import { getSolarTerm, getSolarTermSlug, getTraditionalFestival, SOLAR_TERMS } from './solar-term.js';
 
 /** 兼容 he-calendar 与早期版本的旧 ID 映射 */
 export const LEGACY_PALETTE_ALIASES = {
@@ -474,22 +474,63 @@ export function resolvePaletteConfig(paletteId, options = {}) {
     palettes = options.themes || BUILTIN_PALETTES,
     solarTermThemes = SOLAR_TERM_THEMES,
     resolveSolarTerm = getSolarTerm,
+    autoIncludeFestivals = true,
+    resolveFestival = getTraditionalFestival,
+    resolveAutoPalette = null,
     date = new Date(),
   } = options;
 
   const normalizedId = normalizePaletteId(paletteId, solarTermThemes);
 
-  // 1. 智能动态（按当前节气解析）
+  // 1. 智能动态（优先自定义回调，其次四大传统节令，最后 24 节气）
   if (normalizedId === 'auto') {
     const term = resolveSolarTerm(date);
+    if (typeof resolveAutoPalette === 'function') {
+      const overrideId = resolveAutoPalette(date);
+      if (overrideId && overrideId !== 'auto') {
+        const resolved = resolvePaletteConfig(overrideId, {
+          ...options,
+          resolveAutoPalette: null,
+        });
+        return {
+          ...resolved,
+          id: 'auto',
+          isDynamic: true,
+          solarTerm: resolved.solarTerm || term,
+        };
+      }
+    }
+
+    if (autoIncludeFestivals && typeof resolveFestival === 'function') {
+      const festId = resolveFestival(date);
+      if (festId) {
+        const festMeta = ALL_SPECIAL_PALETTES.find((item) => item.id === festId);
+        if (festMeta) {
+          return materializeRecord(festMeta, {
+            id: 'auto',
+            cssId: festMeta.id,
+            isDark,
+            isDynamic: true,
+            isSolarTerm: false,
+            solarTerm: term,
+          });
+        }
+      }
+    }
+
     const termMeta = solarTermThemes[term] || solarTermThemes['立春'];
     const slug = termMeta.slug || getSolarTermSlug(term);
+    const cssId =
+      termMeta.cssId ||
+      (slug.startsWith('fest-') || slug.startsWith('easter-') || slug.startsWith('solar-')
+        ? slug
+        : `solar-${slug}`);
     return materializeRecord(termMeta, {
       id: 'auto',
-      cssId: `solar-${slug}`,
+      cssId,
       isDark,
       isDynamic: true,
-      isSolarTerm: true,
+      isSolarTerm: !termMeta.isFestival && !termMeta.isEaster && cssId.startsWith('solar-'),
       solarTerm: term,
     });
   }

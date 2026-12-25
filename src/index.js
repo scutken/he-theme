@@ -15,7 +15,11 @@ export {
 export {
   SOLAR_TERMS,
   SOLAR_TERMS_BY_LONGITUDE,
+  FESTIVAL_TABLE_2020_2060,
   getSolarApparentLongitude,
+  getBeijingYmd,
+  getTraditionalFestivalFromYmd,
+  getTraditionalFestival,
   getSolarTerm,
   getSolarTermFromYmd,
   getSolarTermSlug,
